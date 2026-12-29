@@ -1099,8 +1099,8 @@
     <div class="w-full px-4 sm:px-6 py-2 text-[11px] sm:text-xs leading-snug text-center">
       <p class="m-0">
         <strong class="text-amber-300">સૂચના:</strong>
-        આ ટૂલથી જનરેટ થયેલ દસ્તાવેજની વિગતોની ચકાસણી અને કાનૂની જવાબદારી સંપૂર્ણપણે સોગંદકર્તાની રહેશે.
-        <span class="text-red-400 font-bold ml-1">ખોટું પેઢીનામું બનાવવું એ ગુનો છે. BNS મુજબ ફોજદારી કાર્યવાહી પાત્ર છે.</span>
+        આ ટૂલ દ્વારા જનરેટ થયેલ દસ્તાવેજમાં દર્શાવેલ તમામ વિગતોની ચકાસણી અને સત્યતાની સંપૂર્ણ જવાબદારી સોગંદકર્તાની રહેશે.
+        <strong class="text-red-400 font-bold ml-1">ખોટું પેઢીનામું બનાવવું એ ગુનો છે. BNS મુજબ ફોજદારી કાર્યવાહી પાત્ર છે.</strong>
       </p>
     </div>
   </footer>
@@ -1133,6 +1133,7 @@
     ];
 
     let signatoryManuallyEdited = false;
+    let appInitialized = false;
     let nextIdCounter = 1;
     let activeParentHeirId = null;
 
@@ -1585,72 +1586,115 @@
       };
     }
 
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value ?? '';
+    }
+
     function setInlineVal(id, value) {
       const el = document.getElementById(id);
       if (!el) return;
-      if (value) { el.textContent = value; el.classList.remove('empty'); }
-      else { el.textContent = '\u00A0'; el.classList.add('empty'); }
+      if (value) {
+        el.textContent = value;
+        el.classList.remove('empty');
+      } else {
+        el.textContent = '\u00A0';
+        el.classList.add('empty');
+      }
     }
 
     function flattenHeirsRows(list = heirs, prefix = '', depth = 0, out = []) {
       list.forEach((node, idx) => {
         const sr = prefix ? `${prefix}.${idx + 1}` : String(idx + 1);
-        out.push({ sr, depth, name: node.name || '', gender: node.gender || '', age: node.age || '', address: node.address || '', relation: node.relation || '', marital: node.marital || '' });
-        if (Array.isArray(node.subHeirs) && node.subHeirs.length > 0) flattenHeirsRows(node.subHeirs, sr, depth + 1, out);
+        out.push({
+          sr,
+          depth,
+          name: node.name || '',
+          gender: node.gender || '',
+          age: node.age || '',
+          address: node.address || '',
+          relation: node.relation || '',
+          marital: node.marital || ''
+        });
+        if (Array.isArray(node.subHeirs) && node.subHeirs.length > 0) {
+          flattenHeirsRows(node.subHeirs, sr, depth + 1, out);
+        }
       });
       return out;
     }
 
     function updatePreview() {
       const s = getFormState();
-      document.getElementById('out-app-name').textContent = s.appName;
-      document.getElementById('out-app-rel-label').textContent = s.appRelType || 'પુત્ર/પુત્રી/પત્ની';
-      document.getElementById('out-app-rel-name').textContent = s.appRelName;
+
+      // Applicant details
+      setText('out-app-name', s.appName);
+      setText('out-app-rel-label', s.appRelType || 'પુત્ર/પુત્રી/પત્ની');
+      setText('out-app-rel-name', s.appRelName);
+
       const ageEl = document.getElementById('out-app-age');
       if (ageEl) {
-        if (s.appAge) { ageEl.textContent = s.appAge; ageEl.classList.remove('doc-age-blank'); }
-        else { ageEl.textContent = ''; ageEl.classList.add('doc-age-blank'); }
+        if (s.appAge) {
+          ageEl.textContent = s.appAge;
+          ageEl.classList.remove('doc-age-blank');
+        } else {
+          ageEl.textContent = '';
+          ageEl.classList.add('doc-age-blank');
+        }
       }
-      document.getElementById('out-app-mobile').textContent = s.appMobile;
-      document.getElementById('out-app-occupation').textContent = s.appOccupation;
-      document.getElementById('out-app-email').textContent = s.appEmail;
 
+      setText('out-app-mobile', s.appMobile);
+      setText('out-app-occupation', s.appOccupation);
+      setText('out-app-email', s.appEmail);
+
+      // Residential Address
       setInlineVal('out-addr-house', s.addrHouse);
       setInlineVal('out-addr-village', s.addrVillage);
       setInlineVal('out-addr-taluka', s.addrTaluka);
       setInlineVal('out-addr-district', s.addrDistrict);
       setInlineVal('out-addr-pincode', s.addrPincode);
+
+      // Oath & Purpose
       setInlineVal('out-oath-signatory', s.signatory);
       setInlineVal('out-oath-purpose', s.purpose);
 
+      // Section 1 Visibility & Values
       const showLiving = s.sec1Mode === 'living' || s.sec1Mode === 'both';
       const showDeceased = s.sec1Mode === 'deceased' || s.sec1Mode === 'both';
-      document.getElementById('form-living-wrap').classList.toggle('hidden', !showLiving);
-      document.getElementById('form-deceased-wrap').classList.toggle('hidden', !showDeceased);
-      document.getElementById('out-sec1-living').style.display = showLiving ? 'block' : 'none';
-      document.getElementById('out-sec1-or').style.display = s.sec1Mode === 'both' ? 'block' : 'none';
-      document.getElementById('out-sec1-deceased').style.display = showDeceased ? 'block' : 'none';
 
-      document.getElementById('out-liv-name').textContent = s.livName;
-      document.getElementById('out-liv-addr').textContent = s.livAddr;
-      document.getElementById('out-liv-age').textContent = s.livAge;
-      document.getElementById('out-liv-gender').textContent = s.livGender;
-      document.getElementById('out-dec-name').textContent = s.decName;
-      document.getElementById('out-dec-gender').textContent = s.decGender;
-      document.getElementById('out-dec-death-date').textContent = s.decDeathDate;
-      document.getElementById('out-dec-cert-no').textContent = s.decCertNo;
-      document.getElementById('out-dec-cert-office').textContent = s.decCertOffice;
+      document.getElementById('form-living-wrap')?.classList.toggle('hidden', !showLiving);
+      document.getElementById('form-deceased-wrap')?.classList.toggle('hidden', !showDeceased);
 
+      const outLiving = document.getElementById('out-sec1-living');
+      const outOr = document.getElementById('out-sec1-or');
+      const outDeceased = document.getElementById('out-sec1-deceased');
+      if (outLiving) outLiving.style.display = showLiving ? 'block' : 'none';
+      if (outOr) outOr.style.display = s.sec1Mode === 'both' ? 'block' : 'none';
+      if (outDeceased) outDeceased.style.display = showDeceased ? 'block' : 'none';
+
+      setText('out-liv-name', s.livName);
+      setText('out-liv-addr', s.livAddr);
+      setText('out-liv-age', s.livAge);
+      setText('out-liv-gender', s.livGender);
+
+      setText('out-dec-name', s.decName);
+      setText('out-dec-gender', s.decGender);
+      setText('out-dec-death-date', s.decDeathDate);
+      setText('out-dec-cert-no', s.decCertNo);
+      setText('out-dec-cert-office', s.decCertOffice);
+
+      // Section 2 Heirs
       const heirsEditorSec = document.getElementById('heirs-editor-section');
       const heirsTableWrap = document.getElementById('out-heirs-table-wrap');
       const noHeirsOut = document.getElementById('out-no-heirs');
+
       if (heirsEditorSec) heirsEditorSec.style.display = s.noHeirs ? 'none' : 'block';
       if (heirsTableWrap) heirsTableWrap.style.display = s.noHeirs ? 'none' : 'block';
       if (noHeirsOut) noHeirsOut.style.display = s.noHeirs ? 'block' : 'none';
 
       const tbody = document.getElementById('out-heirs-tbody');
       if (tbody) {
-        tbody.innerHTML = flattenHeirsRows().map((row) => {
+        const flatRows = flattenHeirsRows();
+        tbody.innerHTML = flatRows.map((row) => {
           const indentPx = row.depth > 0 ? Math.min(row.depth * 12, 48) : 0;
           return `
             <tr>
@@ -1666,6 +1710,7 @@
         }).join('');
       }
 
+      // Section 3 Properties
       const propContainer = document.getElementById('out-properties-container');
       if (propContainer) {
         if (properties.length <= 1) {
@@ -1710,16 +1755,26 @@
         }
       }
 
-      document.getElementById('out-exec-place').textContent = s.execPlace;
-      document.getElementById('out-exec-date').textContent = s.execDate;
-      document.getElementById('out-sig-name').textContent = s.appName || 'નામ';
+      // Place, Date & Signature Name (Plain bold text without underlines)
+      setText('out-exec-place', s.execPlace);
+      setText('out-exec-date', s.execDate);
+      setText('out-sig-name', s.appName || 'નામ');
+
       syncLivingCompulsoryState();
       requestAnimationFrame(scalePreviewToFit);
     }
 
+    // =========================================================================
+    // JSON Export & Import (Full State including Nested Sub-Heirs & Margins)
+    // =========================================================================
     function stripHeirIds(list = []) {
       return list.map((node) => ({
-        name: node.name || '', gender: node.gender || '', age: node.age || '', address: node.address || '', relation: node.relation || '', marital: node.marital || '',
+        name: node.name || '',
+        gender: node.gender || '',
+        age: node.age || '',
+        address: node.address || '',
+        relation: node.relation || '',
+        marital: node.marital || '',
         subHeirs: Array.isArray(node.subHeirs) ? stripHeirIds(node.subHeirs) : []
       }));
     }
@@ -1729,8 +1784,12 @@
       return list.map((item) => {
         const factory = isSub ? createEmptySubHeir : createEmptyHeir;
         return factory({
-          name: String(item?.name ?? ''), gender: String(item?.gender ?? ''), age: String(item?.age ?? ''),
-          address: String(item?.address ?? ''), relation: String(item?.relation ?? ''), marital: String(item?.marital ?? ''),
+          name: String(item?.name ?? ''),
+          gender: String(item?.gender ?? ''),
+          age: String(item?.age ?? ''),
+          address: String(item?.address ?? ''),
+          relation: String(item?.relation ?? ''),
+          marital: String(item?.marital ?? ''),
           subHeirs: hydrateHeirs(item?.subHeirs, true)
         });
       });
@@ -1747,20 +1806,45 @@
           topMarginCustom: raw('top-margin-custom') || '25'
         },
         form: {
-          appName: raw('app-name'), appRelType: raw('app-rel-type'), appRelName: raw('app-rel-name'),
-          appAge: raw('app-age'), appMobile: raw('app-mobile'), appOccupation: raw('app-occupation'), appEmail: raw('app-email'),
-          addrHouse: raw('addr-house'), addrVillage: raw('addr-village'), addrTaluka: raw('addr-taluka'), addrDistrict: raw('addr-district'), addrPincode: raw('addr-pincode'),
-          oathSignatory: raw('oath-signatory'), signatoryManuallyEdited,
-          oathPurpose: raw('oath-purpose'), oathPurposeCustom: raw('oath-purpose-custom'),
+          appName: raw('app-name'),
+          appRelType: raw('app-rel-type'),
+          appRelName: raw('app-rel-name'),
+          appAge: raw('app-age'),
+          appMobile: raw('app-mobile'),
+          appOccupation: raw('app-occupation'),
+          appEmail: raw('app-email'),
+          addrHouse: raw('addr-house'),
+          addrVillage: raw('addr-village'),
+          addrTaluka: raw('addr-taluka'),
+          addrDistrict: raw('addr-district'),
+          addrPincode: raw('addr-pincode'),
+          oathSignatory: raw('oath-signatory'),
+          signatoryManuallyEdited,
+          oathPurpose: raw('oath-purpose'),
+          oathPurposeCustom: raw('oath-purpose-custom'),
           sec1Mode: getSelectedSec1Mode(),
-          livName: raw('liv-name'), livAddr: raw('liv-addr'), livAge: raw('liv-age'), livGender: raw('liv-gender'),
-          decName: raw('dec-name'), decGender: raw('dec-gender'), decDeathDate: raw('dec-death-date'), decCertNo: raw('dec-cert-no'), decCertOffice: raw('dec-cert-office'),
+          livName: raw('liv-name'),
+          livAddr: raw('liv-addr'),
+          livAge: raw('liv-age'),
+          livGender: raw('liv-gender'),
+          decName: raw('dec-name'),
+          decGender: raw('dec-gender'),
+          decDeathDate: raw('dec-death-date'),
+          decCertNo: raw('dec-cert-no'),
+          decCertOffice: raw('dec-cert-office'),
           noHeirs: Boolean(document.getElementById('no-heirs-check')?.checked),
-          execPlace: raw('exec-place'), execDate: raw('exec-date')
+          execPlace: raw('exec-place'),
+          execDate: raw('exec-date')
         },
         heirs: stripHeirIds(heirs),
-        properties: properties.map((p) => ({ district: p.district || '', taluka: p.taluka || '', village: p.village || '', surveyNo: p.surveyNo || '' }))
+        properties: properties.map((p) => ({
+          district: p.district || '',
+          taluka: p.taluka || '',
+          village: p.village || '',
+          surveyNo: p.surveyNo || ''
+        }))
       };
+
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
       triggerBlobDownload(blob, `${buildSafeFileBaseName('Pedhinamu_Data')}.json`);
       closeMobileSidebar();
@@ -1768,24 +1852,44 @@
     }
 
     function applyImportedJson(data) {
-      if (!data || typeof data !== 'object' || !data.form || typeof data.form !== 'object') throw new Error('Invalid JSON structure');
+      if (!data || typeof data !== 'object' || !data.form || typeof data.form !== 'object') {
+        throw new Error('Invalid JSON structure');
+      }
+
       const f = data.form;
       const setVal = (id, value) => {
         const el = document.getElementById(id);
-        if (el) { el.value = value != null ? String(value) : ''; clearFieldValidationError(el); }
+        if (el) {
+          el.value = value != null ? String(value) : '';
+          clearFieldValidationError(el);
+        }
       };
+
       const preset = data.settings?.topMarginPreset || '25';
       const customTop = data.settings?.topMarginCustom || '25';
       setVal('top-margin-preset', preset);
       setVal('top-margin-custom', customTop);
       document.getElementById('custom-top-margin-wrap')?.classList.toggle('hidden', preset !== 'custom');
 
-      setVal('app-name', f.appName); setVal('app-rel-type', f.appRelType); setVal('app-rel-name', f.appRelName);
-      setVal('app-age', f.appAge); setVal('app-mobile', f.appMobile); setVal('app-occupation', f.appOccupation); setVal('app-email', f.appEmail);
-      setVal('addr-house', f.addrHouse); setVal('addr-village', f.addrVillage); setVal('addr-taluka', f.addrTaluka); setVal('addr-district', f.addrDistrict); setVal('addr-pincode', f.addrPincode);
+      setVal('app-name', f.appName);
+      setVal('app-rel-type', f.appRelType);
+      setVal('app-rel-name', f.appRelName);
+      setVal('app-age', f.appAge);
+      setVal('app-mobile', f.appMobile);
+      setVal('app-occupation', f.appOccupation);
+      setVal('app-email', f.appEmail);
+
+      setVal('addr-house', f.addrHouse);
+      setVal('addr-village', f.addrVillage);
+      setVal('addr-taluka', f.addrTaluka);
+      setVal('addr-district', f.addrDistrict);
+      setVal('addr-pincode', f.addrPincode);
+
       setVal('oath-signatory', f.oathSignatory);
       signatoryManuallyEdited = Boolean(f.signatoryManuallyEdited);
-      setVal('oath-purpose', f.oathPurpose); setVal('oath-purpose-custom', f.oathPurposeCustom);
+
+      setVal('oath-purpose', f.oathPurpose);
+      setVal('oath-purpose-custom', f.oathPurposeCustom);
       document.getElementById('custom-purpose-wrap')?.classList.toggle('hidden', f.oathPurpose !== 'અન્ય');
 
       const validModes = ['deceased', 'living', 'both'];
@@ -1793,11 +1897,22 @@
       const modeRadio = document.querySelector(`input[name="sec1-mode"][value="${mode}"]`);
       if (modeRadio) modeRadio.checked = true;
 
-      setVal('liv-name', f.livName); setVal('liv-addr', f.livAddr); setVal('liv-age', f.livAge); setVal('liv-gender', f.livGender);
-      setVal('dec-name', f.decName); setVal('dec-gender', f.decGender); setVal('dec-death-date', f.decDeathDate); setVal('dec-cert-no', f.decCertNo); setVal('dec-cert-office', f.decCertOffice);
+      setVal('liv-name', f.livName);
+      setVal('liv-addr', f.livAddr);
+      setVal('liv-age', f.livAge);
+      setVal('liv-gender', f.livGender);
+
+      setVal('dec-name', f.decName);
+      setVal('dec-gender', f.decGender);
+      setVal('dec-death-date', f.decDeathDate);
+      setVal('dec-cert-no', f.decCertNo);
+      setVal('dec-cert-office', f.decCertOffice);
+
       const noHeirsEl = document.getElementById('no-heirs-check');
       if (noHeirsEl) noHeirsEl.checked = Boolean(f.noHeirs);
-      setVal('exec-place', f.execPlace); setVal('exec-date', f.execDate);
+
+      setVal('exec-place', f.execPlace);
+      setVal('exec-date', f.execDate);
 
       ['dec-death-date', 'exec-date'].forEach((id) => {
         const picker = document.querySelector(`input[data-date-picker-for="${id}"]`);
@@ -1810,7 +1925,12 @@
       activeParentHeirId = heirs[heirs.length - 1].id;
 
       const hydratedProps = Array.isArray(data.properties)
-        ? data.properties.map((p) => createEmptyProperty({ district: String(p?.district ?? ''), taluka: String(p?.taluka ?? ''), village: String(p?.village ?? ''), surveyNo: String(p?.surveyNo ?? '') }))
+        ? data.properties.map((p) => createEmptyProperty({
+            district: String(p?.district ?? ''),
+            taluka: String(p?.taluka ?? ''),
+            village: String(p?.village ?? ''),
+            surveyNo: String(p?.surveyNo ?? '')
+          }))
         : [];
       properties = hydratedProps.length ? hydratedProps : [createEmptyProperty()];
 
@@ -1824,10 +1944,12 @@
       const input = event.target;
       const file = input?.files?.[0];
       if (!file) return;
+
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          applyImportedJson(JSON.parse(String(reader.result || '')));
+          const parsed = JSON.parse(String(reader.result || ''));
+          applyImportedJson(parsed);
           closeMobileSidebar();
           showToast('JSON ફાઈલમાંથી તમામ વિગતો સફળતાપૂર્વક લોડ થઈ ગઈ છે.', 'success');
         } catch (err) {
@@ -1836,18 +1958,28 @@
           input.value = '';
         }
       };
-      reader.onerror = () => { showToast('ફાઈલ વાંચવામાં ભૂલ આવી. ફરી પ્રયાસ કરો.', 'error'); input.value = ''; };
+      reader.onerror = () => {
+        showToast('ફાઈલ વાંચવામાં ભૂલ આવી. ફરી પ્રયાસ કરો.', 'error');
+        input.value = '';
+      };
       reader.readAsText(file, 'UTF-8');
     }
 
+    // =========================================================================
+    // Sample Data, Copy Helper & Reset
+    // =========================================================================
     function copyApplicantToLiving() {
       const s = getFormState();
-      const fullAddress = [s.addrHouse, s.addrVillage, s.addrTaluka, s.addrDistrict, s.addrPincode].filter(Boolean).join(', ');
+      const fullAddress = [s.addrHouse, s.addrVillage, s.addrTaluka, s.addrDistrict, s.addrPincode]
+        .filter(Boolean)
+        .join(', ');
+
       document.getElementById('liv-name').value = s.appName;
       document.getElementById('liv-addr').value = fullAddress;
       document.getElementById('liv-age').value = s.appAge ? `${s.appAge} વર્ષ` : '';
       if (s.appRelType === 'પુત્ર') document.getElementById('liv-gender').value = 'પુરુષ';
       else if (s.appRelType === 'પુત્રી' || s.appRelType === 'પત્ની') document.getElementById('liv-gender').value = 'સ્ત્રી';
+
       LIVING_COMPULSORY_FIELDS.forEach((f) => clearFieldValidationError(document.getElementById(f.id)));
       updatePreview();
       showToast('અરજદારની વિગત હયાત વ્યક્તિમાં કોપી થઈ ગઈ છે.', 'success');
@@ -1870,42 +2002,95 @@
 
       signatoryManuallyEdited = false;
       document.getElementById('oath-signatory').value = 'પટેલ રમેશભાઈ મગનભાઈ';
-      document.getElementById('oath-purpose').value = 'વારસાઈ';
-      document.getElementById('custom-purpose-wrap').classList.add('hidden');
-      document.getElementById('oath-purpose-custom').value = '';
 
       const decRadio = document.querySelector('input[name="sec1-mode"][value="deceased"]');
       if (decRadio) decRadio.checked = true;
+      syncPurposeForSec1Mode('deceased');
 
       document.getElementById('dec-name').value = 'મગનભાઈ ભગવાનભાઈ પટેલ';
       document.getElementById('dec-gender').value = 'પુરુષ';
       document.getElementById('dec-death-date').value = '14/08/2025';
       document.getElementById('dec-cert-no').value = 'RMC/2025/04582';
       document.getElementById('dec-cert-office').value = 'રાજકોટ મહાનગરપાલિકા';
+
       document.getElementById('no-heirs-check').checked = false;
 
       heirs = [
-        createEmptyHeir({ name: 'પટેલ શાંતાબેન મગનભાઈ', gender: 'સ્ત્રી', age: '72', address: 'કોઠારીયા, તા.જિ. રાજકોટ', relation: 'પત્ની', marital: 'વિધવા' }),
         createEmptyHeir({
-          name: 'સ્વ. પટેલ શ્યામભાઈ મગનભાઈ', gender: 'પુરુષ', age: '-', address: 'કોઠારીયા, તા.જિ. રાજકોટ', relation: 'પુત્ર (મૃતક)', marital: 'પરિણિત',
+          name: 'પટેલ શાંતાબેન મગનભાઈ',
+          gender: 'સ્ત્રી',
+          age: '72',
+          address: 'કોઠારીયા, તા.જિ. રાજકોટ',
+          relation: 'પત્ની',
+          marital: 'વિધવા'
+        }),
+        createEmptyHeir({
+          name: 'સ્વ. પટેલ શ્યામભાઈ મગનભાઈ',
+          gender: 'પુરુષ',
+          age: '-',
+          address: 'કોઠારીયા, તા.જિ. રાજકોટ',
+          relation: 'પુત્ર (મૃતક)',
+          marital: 'પરિણિત',
           subHeirs: [
-            createEmptySubHeir({ name: 'પટેલ વિકાસભાઈ શ્યામભાઈ', gender: 'પુરુષ', age: '26', address: 'કોઠારીયા, તા.જિ. રાજકોટ', relation: 'પૌત્ર', marital: 'પરિણિત' }),
-            createEmptySubHeir({ name: 'પટેલ હિરેનભાઈ શ્યામભાઈ', gender: 'પુરુષ', age: '22', address: 'કોઠારીયા, તા.જિ. રાજકોટ', relation: 'પૌત્ર', marital: 'અપરિણિત' })
+            createEmptySubHeir({
+              name: 'પટેલ વિકાસભાઈ શ્યામભાઈ',
+              gender: 'પુરુષ',
+              age: '26',
+              address: 'કોઠારીયા, તા.જિ. રાજકોટ',
+              relation: 'પૌત્ર',
+              marital: 'પરિણિત'
+            }),
+            createEmptySubHeir({
+              name: 'પટેલ હિરેનભાઈ શ્યામભાઈ',
+              gender: 'પુરુષ',
+              age: '22',
+              address: 'કોઠારીયા, તા.જિ. રાજકોટ',
+              relation: 'પૌત્ર',
+              marital: 'અપરિણિત'
+            })
           ]
         }),
-        createEmptyHeir({ name: 'પટેલ રમેશભાઈ મગનભાઈ', gender: 'પુરુષ', age: '48', address: 'કોઠારીયા, તા.જિ. રાજકોટ', relation: 'પુત્ર', marital: 'પરિણિત' }),
-        createEmptyHeir({ name: 'પટેલ ગીતાબેન કમલેશભાઈ', gender: 'સ્ત્રી', age: '41', address: 'ગોંડલ, જિ. રાજકોટ', relation: 'પુત્રી', marital: 'પરિણિત' })
+        createEmptyHeir({
+          name: 'પટેલ રમેશભાઈ મગનભાઈ',
+          gender: 'પુરુષ',
+          age: '48',
+          address: 'કોઠારીયા, તા.જિ. રાજકોટ',
+          relation: 'પુત્ર',
+          marital: 'પરિણિત'
+        }),
+        createEmptyHeir({
+          name: 'પટેલ ગીતાબેન કમલેશભાઈ',
+          gender: 'સ્ત્રી',
+          age: '41',
+          address: 'ગોંડલ, જિ. રાજકોટ',
+          relation: 'પુત્રી',
+          marital: 'પરિણિત'
+        })
       ];
       activeParentHeirId = heirs[1].id;
 
       properties = [
-        createEmptyProperty({ district: 'રાજકોટ', taluka: 'રાજકોટ', village: 'કોઠારીયા', surveyNo: 'રે.સ.નં. ૧૪૨/પૈકી ૧' }),
-        createEmptyProperty({ district: 'રાજકોટ', taluka: 'રાજકોટ', village: 'કોઠારીયા', surveyNo: 'રે.સ.નં. ૧૪૫/૨' })
+        createEmptyProperty({
+          district: 'રાજકોટ',
+          taluka: 'રાજકોટ',
+          village: 'કોઠારીયા',
+          surveyNo: 'રે.સ.નં. ૧૪૨/પૈકી ૧'
+        }),
+        createEmptyProperty({
+          district: 'રાજકોટ',
+          taluka: 'રાજકોટ',
+          village: 'કોઠારીયા',
+          surveyNo: 'રે.સ.નં. ૧૪૫/૨'
+        })
       ];
 
       document.getElementById('exec-place').value = 'રાજકોટ';
       document.getElementById('exec-date').value = getTodayDDMMYYYY();
-      [...COMPULSORY_FIELDS, ...LIVING_COMPULSORY_FIELDS].forEach((f) => clearFieldValidationError(document.getElementById(f.id)));
+
+      [...COMPULSORY_FIELDS, ...LIVING_COMPULSORY_FIELDS].forEach((f) =>
+        clearFieldValidationError(document.getElementById(f.id))
+      );
+
       renderHeirsEditor();
       renderPropertiesEditor();
       updatePreview();
@@ -1917,24 +2102,29 @@
       const clearIds = [
         'app-name', 'app-rel-type', 'app-rel-name', 'app-age', 'app-mobile', 'app-occupation', 'app-email',
         'addr-house', 'addr-village', 'addr-taluka', 'addr-district', 'addr-pincode',
-        'oath-signatory', 'oath-purpose', 'oath-purpose-custom',
+        'oath-signatory', 'oath-purpose-custom',
         'liv-name', 'liv-addr', 'liv-age', 'liv-gender',
         'dec-name', 'dec-gender', 'dec-death-date', 'dec-cert-no', 'dec-cert-office',
         'exec-place', 'exec-date'
       ];
       clearIds.forEach((id) => {
         const el = document.getElementById(id);
-        if (el) { el.value = ''; clearFieldValidationError(el); }
+        if (el) {
+          el.value = '';
+          clearFieldValidationError(el);
+        }
       });
+
       signatoryManuallyEdited = false;
-      document.getElementById('custom-purpose-wrap').classList.add('hidden');
       const decRadio = document.querySelector('input[name="sec1-mode"][value="deceased"]');
       if (decRadio) decRadio.checked = true;
       syncPurposeForSec1Mode('deceased');
       document.getElementById('no-heirs-check').checked = false;
+
       heirs = [createEmptyHeir()];
       activeParentHeirId = heirs[0].id;
       properties = [createEmptyProperty()];
+
       renderHeirsEditor();
       renderPropertiesEditor();
       updatePreview();
@@ -1942,9 +2132,13 @@
       showToast('તમામ વિગતો ખાલી કરી દેવામાં આવી છે.', 'info');
     }
 
+    // =========================================================================
+    // Export 1: Print / Browser Save as Selectable Vector PDF
+    // =========================================================================
     function openPrintVectorPdf() {
       if (!validateCompulsoryFields()) return;
       closeMobileSidebar();
+
       const topMm = getSelectedTopMarginMm();
       const punchPrintTopMm = Math.max(0, A4_CENTER_Y_MM - topMm - PUNCH_DASH_THICKNESS_MM / 2).toFixed(2);
       const sharedCss = document.getElementById('doc-shared-styles')?.textContent || '';
@@ -1953,8 +2147,12 @@
       docClone.querySelectorAll('.no-print').forEach((el) => el.remove());
 
       const printWindow = window.open('', '_blank', 'width=900,height=1050');
-      if (!printWindow) { window.print(); return; }
-
+      if (!printWindow) {
+        window.print();
+        return;
+      }
+      const openScript = '<' + 'script>';
+      const closeScript = '</' + 'script>';
       const printHtml = `<!DOCTYPE html>
 <html lang="gu">
 <head>
@@ -1974,12 +2172,12 @@
 </head>
 <body>
   ${docClone.outerHTML}
-  <script>
+  ${openScript}
     window.onload = function () {
       var runPrint = function () { setTimeout(function () { window.print(); }, 250); };
       if (document.fonts && document.fonts.ready) { document.fonts.ready.then(runPrint); } else { runPrint(); }
     };
-  <\/script>
+  ${closeScript}
 </body>
 </html>`;
 
@@ -2378,7 +2576,10 @@
       showToast('Word ફાઈલ (.doc) સફળતાપૂર્વક ડાઉનલોડ થઈ ગઈ છે.', 'success');
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function initApp() {
+      if (appInitialized) return;
+      appInitialized = true;
+
       document.getElementById('btn-sidebar-mobile-open')?.addEventListener('click', openMobileSidebar);
       document.getElementById('btn-sidebar-mobile-close')?.addEventListener('click', closeMobileSidebar);
       document.getElementById('sidebar-backdrop')?.addEventListener('click', closeMobileSidebar);
@@ -2438,35 +2639,43 @@
         });
       });
 
-      const formPane = document.getElementById('form-pane');
-      formPane?.addEventListener('input', (e) => {
+      const handleFormUpdate = (e) => {
         const target = e.target;
+        if (!target) return;
         clearFieldValidationError(target);
-        if (target.dataset.nodeField) {
+
+        if (target.dataset?.nodeField) {
           const node = findHeirById(target.dataset.nodeId);
-          if (node) { node[target.dataset.nodeField] = target.value; activeParentHeirId = node.id; updateSubHeirButtonLabel(); }
+          if (node) {
+            node[target.dataset.nodeField] = target.value;
+            activeParentHeirId = node.id;
+            updateSubHeirButtonLabel();
+          }
           updatePreview();
           return;
         }
+
+        if (target.dataset?.propField) {
+          const prop = properties.find((p) => p.id === target.dataset.propId);
+          if (prop) prop[target.dataset.propField] = target.value;
+          updatePreview();
+          return;
+        }
+
         if (target.name === 'sec1-mode') {
           syncPurposeForSec1Mode(target.value);
           updatePreview();
           return;
         }
-        if (target.id === 'no-heirs-check' || target.tagName === 'SELECT') updatePreview();
-      });
 
-      formPane?.addEventListener('change', (e) => {
-        const target = e.target;
-        clearFieldValidationError(target);
-        if (target.dataset.nodeField) {
-          const node = findHeirById(target.dataset.nodeId);
-          if (node) { node[target.dataset.nodeField] = target.value; activeParentHeirId = node.id; updateSubHeirButtonLabel(); }
+        if (target.id !== 'top-margin-custom' && target.id !== 'top-margin-preset') {
           updatePreview();
-          return;
         }
-        if (target.name === 'sec1-mode' || target.id === 'no-heirs-check' || target.tagName === 'SELECT') updatePreview();
-      });
+      };
+
+      const formPane = document.getElementById('form-pane');
+      formPane?.addEventListener('input', handleFormUpdate);
+      formPane?.addEventListener('change', handleFormUpdate);
 
       document.getElementById('heirs-list')?.addEventListener('click', (e) => {
         const inlineSubBtn = e.target.closest('.btn-inline-add-sub');
@@ -2501,7 +2710,13 @@
       applyPageMargins();
       updatePreview();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(scalePreviewToFit));
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
