@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ઓફલાઈન નોટરાઈઝ સોગંદનામું-કમ-પેઢીનામું | PDF & Word Generator</title>
+
+  <!-- Google Fonts: Noto Sans Gujarati & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Gujarati"', 'Inter', 'sans-serif'],
+            gujarati: ['"Noto Sans Gujarati"', 'sans-serif']
+          },
+          colors: {
+            govNavy: '#0f294a',
+            govGold: '#b45309'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: 'Noto Sans Gujarati', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    /* Desktop Left Sidebar Collapsed Rail State */
+    @media (min-width: 1024px) {
+      #left-sidebar.sidebar-collapsed {
+        width: 4.25rem;
+      }
+      #left-sidebar.sidebar-collapsed .sidebar-label,
+      #left-sidebar.sidebar-collapsed .sidebar-section-title {
+        display: none;
+      }
+      #left-sidebar.sidebar-collapsed .sidebar-btn {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+    }
+
+    /* Official A4 Paper Container on Screen (20mm Left Punch + 25mm Top & Bottom for Notary Stamp/Sign) */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 25mm 14mm 25mm 20mm;
+      box-sizing: border-box;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      margin: 0 auto;
+    }
+
+    /* Visual Page 1 printable bottom edge (297mm - 25mm bottom margin = 272mm) */
+    .page-break-guide {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 272mm;
+      border-top: 2px dashed #cbd5e1;
+      pointer-events: none;
+    }
+    .page-break-guide span {
+      position: absolute;
+      right: 8px;
+      top: -10px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* Left-Edge Center Punch Guide Dash (Exact 148.5mm vertical midpoint of 297mm A4 sheet) */
+    .punch-center-mark {
+      position: absolute;
+      left: 3mm;
+      top: calc(148.5mm - 0.15mm);
+      width: 3.5mm;
+      height: 0;
+      border-top: 0.3mm solid #000000;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Responsive Preview Scaling Wrapper */
+    .preview-scale-outer {
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+      padding: 16px 12px 24px;
+      display: flex;
+      justify-content: center;
+    }
+    .preview-scale-inner {
+      transform-origin: top center;
+      width: 210mm;
+      flex-shrink: 0;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      html, body {
+        height: auto !important;
+        min-height: auto !important;
+        overflow: visible !important;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #app-shell, main {
+        display: block !important;
+        max-width: none !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      #preview-pane {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+      .preview-scale-outer {
+        padding: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      .preview-scale-inner {
+        transform: none !important;
+        height: auto !important;
+        width: 100% !important;
+      }
+      .a4-sheet {
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 0 0 17mm !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+
+  <!-- Shared Document Formatting Styles (Identical in Live A4 Preview & Print/Vector PDF) -->
+  <style id="doc-shared-styles">
+    .a4-sheet {
+      font-family: 'Noto Sans Gujarati', sans-serif;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #000000;
+    }
+    .a4-sheet p {
+      margin: 0;
+      font-size: 12.5pt;
+    }
+    .a4-sheet table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 12.5pt;
+    }
+
+    .doc-header {
+      text-align: center;
+      margin-top: 0;
+      padding-top: 0;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid #000000;
+      margin-bottom: 10mm;
+    }
+
+    .doc-applicant-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+    }
+    .doc-applicant-table td {
+      padding: 5px 4px;
+      vertical-align: bottom;
+      font-size: 12.5pt;
+    }
+    .doc-applicant-label {
+      width: 1%;
+      white-space: nowrap;
+      padding-right: 14px !important;
+      font-weight: 400;
+      border-bottom: none;
+    }
+    .doc-applicant-val-cell {
+      border-bottom: 1px solid #000000;
+      padding-left: 6px !important;
+    }
+    .doc-applicant-val {
+      font-weight: 700;
+    }
+    .doc-age-blank {
+      display: inline-block;
+      min-width: 20mm;
+    }
+
+    .doc-info-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .doc-info-table td {
+      padding: 3px 2px;
+      vertical-align: bottom;
+      font-size: 12.5pt;
+    }
+    .doc-addr-label {
+      width: 1%;
+      white-space: nowrap;
+      padding-right: 8px !important;
+    }
+    .doc-addr-colon {
+      width: 14px;
+      text-align: center;
+      padding: 3px 4px !important;
+    }
+    .doc-addr-val-cell {
+      width: auto;
+      padding-left: 4px !important;
+    }
+
+    .doc-val {
+      display: inline-block;
+      border-bottom: 1px solid #000000;
+      font-weight: 700;
+      padding: 0 6px;
+      min-width: 90px;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .doc-val-wide {
+      min-width: 200px;
+    }
+    .doc-val.empty {
+      color: transparent;
+    }
+    .doc-val-full {
+      display: block;
+      width: 100%;
+      border-bottom: 1px solid #000000;
+      font-weight: 700;
+      padding: 0 4px 1px 4px;
+      min-height: 1.35em;
+      line-height: 1.35;
+      box-sizing: border-box;
+    }
+    .doc-val-full.empty {
+      color: transparent;
+    }
+    .doc-val-plain {
+      font-weight: 700;
+    }
+
+    .doc-section-heading {
+      font-weight: 700;
+      font-size: 12.5pt;
+      margin-bottom: 8px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .doc-box-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .doc-box-table td {
+      border: 1px solid #000000;
+      padding: 6px 8px;
+      vertical-align: top;
+      font-size: 12.5pt;
+    }
+
+    .doc-heirs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11pt;
+    }
+    .doc-heirs-table th,
+    .doc-heirs-table td {
+      border: 1px solid #000000;
+      padding: 6px 5px;
+      vertical-align: top;
+      line-height: 1.4;
+      font-size: 11pt;
+    }
+    .doc-heirs-table th {
+      font-weight: 700;
+      text-align: center;
+      background-color: #ffffff;
+    }
+    .doc-heirs-table thead {
+      display: table-header-group;
+    }
+    .doc-heirs-table tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .doc-declarations {
+      margin: 0 0 8px 0;
+      padding-left: 22px;
+      list-style-type: decimal;
+      font-size: 12.5pt;
+      line-height: 1.55;
+    }
+    .doc-declarations li {
+      text-align: justify;
+      margin-bottom: 6.5px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .a4-sheet .doc-indented-para {
+      text-align: justify;
+      text-indent: 12mm;
+    }
+    .a4-sheet .doc-indented-para .doc-val {
+      text-indent: 0;
+    }
+
+    .doc-signature-block {
+      margin-top: 0;
+      padding-top: 6mm;
+    }
+    .doc-photo-box {
+      display: table;
+      width: 30mm;
+      height: 38mm;
+      border: 1px solid #000000;
+      box-sizing: border-box;
+      margin: 0 auto;
+    }
+    .doc-photo-box-inner {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: center;
+      padding: 3mm;
+      font-size: 10pt;
+      line-height: 1.4;
+      font-weight: 500;
+      color: #334155;
+    }
+    .sig-thumb-space {
+      height: 24mm;
+      min-height: 24mm;
+      line-height: 24mm;
+      display: block;
+      width: 100%;
+    }
+
+    .avoid-break {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .pdf-page-break-before {
+      break-before: page;
+      page-break-before: always;
+    }
+  </style>
+
+  <style id="dynamic-print-margins">
+    @page { size: 210mm 297mm; margin: 25mm 14mm 25mm 3mm; }
+    @media print {
+      .punch-center-mark {
+        position: absolute !important;
+        left: 0 !important;
+        top: 123.35mm !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden flex flex-col">
+
+  <!-- Hidden File Input for JSON Import -->
+  <input type="file" id="json-file-input" accept=".json,application/json" class="hidden no-print" />
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="no-print shrink-0 sticky top-0 z-30 bg-govNavy text-white shadow-md border-b border-slate-800">
+    <div class="w-full px-3 sm:px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <button type="button" id="btn-sidebar-mobile-open" class="lg:hidden p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition shrink-0" title="મેનુ ખોલો" aria-label="મેનુ ખોલો">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <button type="button" id="btn-sidebar-collapse" class="hidden lg:inline-flex p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition shrink-0" title="મેનુ બાર નાનું/મોટું કરો" aria-label="મેનુ બાર નાનું/મોટું કરો">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h16" />
+          </svg>
+        </button>
+
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-wide truncate">સોગંદનામું-કમ-પેઢીનામું PDF &amp; Word જનરેટર</h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 leading-tight truncate">મહેસૂલ વિભાગ પરિપત્ર ક્રમાંક: RD/PRM/e-file/15/2026/8914/J</p>
+        </div>
+      </div>
+
+      <span class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-200 bg-slate-800/90 border border-slate-700 px-2.5 py-1 rounded-full shrink-0">
+        Vector PDF • Word (.doc) • JSON
+      </span>
+    </div>
+
+    <!-- Mobile Tab Switcher -->
+    <div class="lg:hidden flex border-t border-slate-700 bg-slate-900">
+      <button type="button" id="tab-form" class="flex-1 py-2.5 text-xs font-semibold text-amber-300 border-b-2 border-amber-400">
+        ફોર્મ વિગતો (Form)
+      </button>
+      <button type="button" id="tab-preview" class="flex-1 py-2.5 text-xs font-semibold text-slate-300 border-b-2 border-transparent">
+        લાઈવ A4 પ્રિવ્યુ (Preview)
+      </button>
+    </div>
+  </header>
+
+  <!-- App Shell: Left Menu Bar + Main Workspace -->
+  <div id="app-shell" class="flex-1 min-h-0 flex w-full relative lg:overflow-hidden">
+
+    <div id="sidebar-backdrop" class="no-print lg:hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-40 hidden"></div>
+
+    <!-- LEFT SIDE MENU BAR -->
+    <aside id="left-sidebar" class="no-print fixed inset-y-0 left-0 z-50 w-64 -translate-x-full lg:translate-x-0 lg:static lg:z-auto lg:w-60 shrink-0 h-full bg-[#0b1f3a] text-slate-100 border-r border-slate-800 flex flex-col transition-all duration-200 shadow-xl lg:shadow-none">
+      <div class="lg:hidden flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-govNavy">
+        <span class="text-sm font-bold text-amber-300">મેનુ બાર (Menu)</span>
+        <button type="button" id="btn-sidebar-mobile-close" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800" aria-label="મેનુ બંધ કરો">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
+        <div class="space-y-1.5">
+          <div class="sidebar-section-title px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            દસ્તાવેજ ડાઉનલોડ (Export)
+          </div>
+
+          <button type="button" id="btn-save-pdf" class="sidebar-btn w-full px-3 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2.5" title="પ્રિન્ટ / Selectable Vector PDF">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span class="sidebar-label truncate">પ્રિન્ટ / Vector PDF</span>
+          </button>
+
+          <button type="button" id="btn-download-word" class="sidebar-btn w-full px-3 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2.5" title="MS Word ફાઈલ (.doc) ડાઉનલોડ કરો">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span class="sidebar-label truncate">Word ફાઈલ (.doc)</span>
+          </button>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-slate-800/90">
+          <div class="sidebar-section-title px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            ડેટા બેકઅપ (JSON)
+          </div>
+
+          <button type="button" id="btn-export-json" class="sidebar-btn w-full px-3 py-2 rounded-lg bg-emerald-700/90 hover:bg-emerald-600 text-white text-xs sm:text-sm font-medium transition flex items-center gap-2.5" title="ફોર્મનો ડેટા JSON ફાઈલ તરીકે સેવ કરો">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span class="sidebar-label truncate">JSON એક્સપોર્ટ</span>
+          </button>
+
+          <button type="button" id="btn-import-json" class="sidebar-btn w-full px-3 py-2 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white text-xs sm:text-sm font-medium transition flex items-center gap-2.5" title="સેવ કરેલી JSON ફાઈલ ઇમ્પોર્ટ કરો">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span class="sidebar-label truncate">JSON ઇમ્પોર્ટ</span>
+          </button>
+        </div>
+
+        <div class="space-y-1 pt-2 border-t border-slate-800/90">
+          <div class="sidebar-section-title px-2 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            ફોર્મ વિભાગો (Sections)
+          </div>
+
+          <button type="button" data-scroll-target="card-margins" class="sidebar-btn nav-jump-btn w-full px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs font-medium transition flex items-center gap-2.5" title="પેજ માર્જિન સેટિંગ્સ">
+            <span class="w-5 h-5 rounded bg-slate-800 text-amber-300 flex items-center justify-center text-[11px] font-bold shrink-0">⚙</span>
+            <span class="sidebar-label truncate">પેજ માર્જિન</span>
+          </button>
+
+          <button type="button" data-scroll-target="card-applicant" class="sidebar-btn nav-jump-btn w-full px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs font-medium transition flex items-center gap-2.5" title="૧. સોગંદકર્તાની વિગત">
+            <span class="w-5 h-5 rounded bg-slate-800 text-slate-200 flex items-center justify-center text-[11px] font-bold shrink-0">૧</span>
+            <span class="sidebar-label truncate">સોગંદકર્તાની વિગત</span>
+          </button>
+
+          <button type="button" data-scroll-target="card-address" class="sidebar-btn nav-jump-btn w-full px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs font-medium transition flex items-center gap-2.5" title="૨. રહેવાસી સરનામું">
+            <span class="w-5 h-5 rounded bg-slate-800 text-slate-200 flex items-center justify-center text-[11px] font-bold shrink-0">૨</span>
+            <span class="sidebar-label truncate">રહેવાસી સરનામું</span>
+          </button>
+
+          <button type="button" data-scroll-target="card-purpose" class="sidebar-btn nav-jump-btn w-full px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs font-medium transition flex items-center gap-2.5" title="૩. પેઢીનામું કરવાનો હેતુ">
+            <span class="w-5 h-5 rounded bg-slate-800 text-slate-200 flex items-center justify-center text-[11px] font-bold shrink-0">૩</span>
+            <span class="sidebar-label truncate">હેતુ (Purpose)</span>
+          </button>
+
+          <button type="button" data-scroll-target="card-sec1" class="sidebar-btn nav-jump-btn w-full px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs font-medium transition flex items-center gap-2.5" title="(૧) હયાત / અવસાન પામનાર">
+            <span class="w-5 h-5 rounded bg-slate-800 text-slate-200 flex items-center justify-center text-[10px] font-bold shrink-0">(૧)</span>
+            <span class="sidebar-label truncate">હયાત / અવસાન</span>
+          </button>
+
+          <button type="button" data-scroll-target="card-heirs" class="sidebar-btn nav-jump-btn w-full px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs font-medium transition flex items-center gap-2.5" title="(૨) વારસદારોની વિગત">
+            <span class="w-5 h-5 rounded bg-slate-800 text-slate-200 flex items-center justify-center text-[10px] font-bold shrink-0">(૨)</span>
+            <span class="sidebar-label truncate">વારસદારોની વિગત</span>
+          </button>
+
+          <button type="button" data-scroll-target="card-properties" class="sidebar-btn nav-jump-btn w-full px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs font-medium transition flex items-center gap-2.5" title="(૩) જમીન / મિલકતની વિગત">
+            <span class="w-5 h-5 rounded bg-slate-800 text-slate-200 flex items-center justify-center text-[10px] font-bold shrink-0">(૩)</span>
+            <span class="sidebar-label truncate">જમીન / મિલકત</span>
+          </button>
+
+          <button type="button" data-scroll-target="card-execution" class="sidebar-btn nav-jump-btn w-full px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs font-medium transition flex items-center gap-2.5" title="૪. સ્થળ અને તારીખ">
+            <span class="w-5 h-5 rounded bg-slate-800 text-slate-200 flex items-center justify-center text-[11px] font-bold shrink-0">૪</span>
+            <span class="sidebar-label truncate">સ્થળ અને તારીખ</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-2.5 border-t border-slate-800 bg-slate-950/30 space-y-1.5">
+        <button type="button" id="btn-sample" class="sidebar-btn w-full px-3 py-2 rounded-lg bg-slate-700/90 hover:bg-slate-600 text-white text-xs sm:text-sm font-medium transition flex items-center gap-2.5" title="નમૂનાની વિગતો ભરો">
+          <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span class="sidebar-label truncate">નમૂનો ભરો</span>
+        </button>
+
+        <button type="button" id="btn-reset" class="sidebar-btn w-full px-3 py-2 rounded-lg bg-rose-700/85 hover:bg-rose-600 text-white text-xs sm:text-sm font-medium transition flex items-center gap-2.5" title="તમામ વિગતો ખાલી કરો">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="sidebar-label truncate">રીસેટ</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Split-Screen Workspace -->
+    <main class="flex-1 min-w-0 min-h-0 flex flex-col lg:flex-row w-full lg:overflow-hidden">
+
+      <!-- LEFT PANE: Interactive Form Input Panel -->
+      <section id="form-pane" class="no-print relative w-full lg:w-[48%] xl:w-[46%] lg:h-full lg:overflow-y-auto p-3 sm:p-5 space-y-5 bg-slate-50 border-r border-slate-200 scroll-smooth">
+
+        <!-- Page Margins & Stamp Paper Settings -->
+        <div id="card-margins" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-govNavy flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-bold">⚙</span>
+              પેજ માર્જિન સેટિંગ્સ (તમામ પેજ સમાન)
+            </h2>
+            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Left: 20mm | Bottom: 25mm</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="top-margin-preset" class="block text-xs font-semibold text-slate-700 mb-1">ટોપ માર્જિન (પેજ-૧ અને પેજ-૨+ સમાન)</label>
+              <select id="top-margin-preset" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none">
+                <option value="20">ઓછું માર્જિન (20 mm)</option>
+                <option value="25" selected>સામાન્ય પેપર (25 mm / 2.5 cm)</option>
+                <option value="60">સ્ટેમ્પ પેપર - મધ્યમ (60 mm)</option>
+                <option value="95">સ્ટેમ્પ પેપર - મોટું (95 mm)</option>
+                <option value="custom">કસ્ટમ (mm લખો)</option>
+              </select>
+            </div>
+
+            <div id="custom-top-margin-wrap" class="hidden">
+              <label for="top-margin-custom" class="block text-xs font-semibold text-slate-700 mb-1">કસ્ટમ ટોપ માર્જિન (mm)</label>
+              <input type="number" id="top-margin-custom" min="10" max="140" value="25" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 1: Applicant Personal Details -->
+        <div id="card-applicant" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+          <h2 class="text-sm font-bold text-govNavy border-b border-slate-100 pb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-govNavy text-white flex items-center justify-center text-xs font-bold">૧</span>
+            સોગંદકર્તાની વિગત (Applicant Details)
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label for="app-name" class="block text-xs font-semibold text-slate-700 mb-1">હું (સોગંદકર્તાનું પૂરું નામ) <span class="text-rose-600">*</span></label>
+              <input type="text" id="app-name" required placeholder="દા.ત. પટેલ રમેશભાઈ મગનભાઈ" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+
+            <div>
+              <label for="app-rel-type" class="block text-xs font-semibold text-slate-700 mb-1">સંબંધ (પુત્ર/પુત્રી/પત્ની) <span class="text-rose-600">*</span></label>
+              <select id="app-rel-type" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none">
+                <option value="" selected>પસંદ કરો</option>
+                <option value="પુત્ર">પુત્ર</option>
+                <option value="પુત્રી">પુત્રી</option>
+                <option value="પત્ની">પત્ની</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="app-rel-name" class="block text-xs font-semibold text-slate-700 mb-1">પિતા / પતિનું પૂરું નામ <span class="text-rose-600">*</span></label>
+              <input type="text" id="app-rel-name" required placeholder="દા.ત. મગનભાઈ ભગવાનભાઈ પટેલ" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+
+            <div>
+              <label for="app-age" class="block text-xs font-semibold text-slate-700 mb-1">ઉંમર (વર્ષ) <span class="text-rose-600">*</span></label>
+              <input type="text" id="app-age" required placeholder="દા.ત. 45" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+
+            <div>
+              <label for="app-mobile" class="block text-xs font-semibold text-slate-700 mb-1">મોબાઈલ નંબર <span class="text-rose-600">*</span></label>
+              <input type="tel" id="app-mobile" required placeholder="દા.ત. 9825012345" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+
+            <div>
+              <label for="app-occupation" class="block text-xs font-semibold text-slate-700 mb-1">વ્યવસાય <span class="text-rose-600">*</span></label>
+              <input type="text" id="app-occupation" required placeholder="દા.ત. ખેતી / નોકરી / વેપાર" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+
+            <div>
+              <label for="app-email" class="block text-xs font-semibold text-slate-700 mb-1">ઈ-મેઈલ (વૈકલ્પિક)</label>
+              <input type="email" id="app-email" placeholder="example@gmail.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Residential Address -->
+        <div id="card-address" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+          <h2 class="text-sm font-bold text-govNavy border-b border-slate-100 pb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-govNavy text-white flex items-center justify-center text-xs font-bold">૨</span>
+            રહેવાસી સરનામું (Residential Address)
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label for="addr-house" class="block text-xs font-semibold text-slate-700 mb-1">મકાન નં. / સર્વે નં.</label>
+              <input type="text" id="addr-house" placeholder="દા.ત. પ્લોટ નં. ૧૨, શિવમ સોસાયટી" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+
+            <div>
+              <label for="addr-village" class="block text-xs font-semibold text-slate-700 mb-1">ગામ / વોર્ડ</label>
+              <input type="text" id="addr-village" placeholder="દા.ત. કોઠારીયા" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+
+            <div>
+              <label for="addr-taluka" class="block text-xs font-semibold text-slate-700 mb-1">તાલુકો</label>
+              <input type="text" id="addr-taluka" placeholder="દા.ત. રાજકોટ" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+
+            <div>
+              <label for="addr-district" class="block text-xs font-semibold text-slate-700 mb-1">જિલ્લો</label>
+              <input type="text" id="addr-district" placeholder="દા.ત. રાજકોટ" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+
+            <div>
+              <label for="addr-pincode" class="block text-xs font-semibold text-slate-700 mb-1">પિન કોડ</label>
+              <input type="text" id="addr-pincode" maxlength="6" placeholder="દા.ત. 360002" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Oath & Purpose -->
+        <div id="card-purpose" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+          <h2 class="text-sm font-bold text-govNavy border-b border-slate-100 pb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-govNavy text-white flex items-center justify-center text-xs font-bold">૩</span>
+            પેઢીનામું કરવાનો હેતુ (Purpose)
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label for="oath-signatory" class="block text-xs font-semibold text-slate-700 mb-1">સહી કરનારનું નામ (ઓટો-ફિલ અથવા બદલો)</label>
+              <input type="text" id="oath-signatory" placeholder="અરજદારનું નામ આપમેળે આવશે" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+
+            <div>
+              <label for="oath-purpose" class="block text-xs font-semibold text-slate-700 mb-1">પેઢીનામું કરવાનો હેતુ</label>
+              <select id="oath-purpose" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none">
+                <option value="">પસંદ કરો</option>
+                <option value="વારસાઈ" selected>વારસાઈ</option>
+                <option value="હયાતીમાં હક દાખલ">હયાતીમાં હક દાખલ</option>
+                <option value="હક કમી કરવા">હક કમી કરવા</option>
+                <option value="વહેંચણી નોંધ">વહેંચણી નોંધ</option>
+                <option value="અન્ય">અન્ય (નીચે લખો)</option>
+              </select>
+            </div>
+
+            <div id="custom-purpose-wrap" class="hidden">
+              <label for="oath-purpose-custom" class="block text-xs font-semibold text-slate-700 mb-1">અન્ય હેતુ લખો</label>
+              <input type="text" id="oath-purpose-custom" placeholder="દા.ત. બેંક / મિલકત ટ્રાન્સફર" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Section (1) Living / Deceased -->
+        <div id="card-sec1" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <h2 class="text-sm font-bold text-govNavy flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-govNavy text-white flex items-center justify-center text-xs font-bold">(૧)</span>
+              હયાત / અવસાન પામનારની વિગત
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <label class="relative block cursor-pointer">
+              <input type="radio" name="sec1-mode" value="deceased" checked class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+              <div class="text-center py-2 px-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 peer-checked:bg-govNavy peer-checked:text-white peer-checked:border-govNavy peer-focus-visible:ring-2 peer-focus-visible:ring-govNavy/40 transition">
+                અવસાન પામનાર
+              </div>
+            </label>
+            <label class="relative block cursor-pointer">
+              <input type="radio" name="sec1-mode" value="living" class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+              <div class="text-center py-2 px-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 peer-checked:bg-govNavy peer-checked:text-white peer-checked:border-govNavy peer-focus-visible:ring-2 peer-focus-visible:ring-govNavy/40 transition">
+                હયાત વ્યક્તિ
+              </div>
+            </label>
+            <label class="relative block cursor-pointer">
+              <input type="radio" name="sec1-mode" value="both" class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+              <div class="text-center py-2 px-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 peer-checked:bg-govNavy peer-checked:text-white peer-checked:border-govNavy peer-focus-visible:ring-2 peer-focus-visible:ring-govNavy/40 transition">
+                બંને બતાવો
+              </div>
+            </label>
+          </div>
+
+          <div id="form-living-wrap" class="hidden space-y-3 pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">હયાત વ્યક્તિની વિગત</span>
+              <button type="button" id="btn-copy-app-to-living" class="text-[11px] font-semibold text-sky-700 hover:underline">
+                અરજદારની વિગત કોપી કરો
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="liv-name" class="block text-xs font-semibold text-slate-700 mb-1">(ક) નામ <span class="text-rose-600">*</span></label>
+                <input type="text" id="liv-name" placeholder="હયાત વ્યક્તિનું પૂરું નામ" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+              </div>
+              <div>
+                <label for="liv-addr" class="block text-xs font-semibold text-slate-700 mb-1">(ખ) સરનામું <span class="text-rose-600">*</span></label>
+                <input type="text" id="liv-addr" placeholder="પૂરું સરનામું" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+              </div>
+              <div>
+                <label for="liv-age" class="block text-xs font-semibold text-slate-700 mb-1">(ગ) ઉંમર <span class="text-rose-600">*</span></label>
+                <input type="text" id="liv-age" placeholder="દા.ત. 62 વર્ષ" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+              </div>
+              <div>
+                <label for="liv-gender" class="block text-xs font-semibold text-slate-700 mb-1">(ઘ) જાતિ <span class="text-rose-600">*</span></label>
+                <select id="liv-gender" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none">
+                  <option value="">પસંદ કરો</option>
+                  <option value="પુરુષ">પુરુષ</option>
+                  <option value="સ્ત્રી">સ્ત્રી</option>
+                  <option value="અન્ય">અન્ય</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="form-deceased-wrap" class="space-y-3 pt-2 border-t border-slate-100">
+            <span class="text-xs font-bold text-slate-700 block">અવસાન પામનારની વિગત</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label for="dec-name" class="block text-xs font-semibold text-slate-700 mb-1">(ક) અવસાન પામનારનું પૂરું નામ</label>
+                <input type="text" id="dec-name" placeholder="દા.ત. મગનભાઈ ભગવાનભાઈ પટેલ" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+              </div>
+              <div>
+                <label for="dec-gender" class="block text-xs font-semibold text-slate-700 mb-1">(ખ) જાતિ</label>
+                <select id="dec-gender" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none">
+                  <option value="">પસંદ કરો</option>
+                  <option value="પુરુષ">પુરુષ</option>
+                  <option value="સ્ત્રી">સ્ત્રી</option>
+                  <option value="અન્ય">અન્ય</option>
+                </select>
+              </div>
+              <div>
+                <label for="dec-death-date" class="block text-xs font-semibold text-slate-700 mb-1">(ગ) મરણ તારીખ (DD/MM/YYYY)</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="dec-death-date" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-slate-300 pl-3 pr-10 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+                  <div class="absolute right-1.5 flex items-center justify-center w-7 h-7 rounded-md text-slate-500 hover:text-govNavy hover:bg-slate-100" title="કેલેન્ડરમાંથી તારીખ પસંદ કરો">
+                    <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <input type="date" data-date-picker-for="dec-death-date" aria-label="મરણ તારીખ પસંદ કરો" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label for="dec-cert-no" class="block text-xs font-semibold text-slate-700 mb-1">(ઘ) મરણ દાખલા નંબર</label>
+                <input type="text" id="dec-cert-no" placeholder="દા.ત. RMC/2025/04582" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+              </div>
+              <div>
+                <label for="dec-cert-office" class="block text-xs font-semibold text-slate-700 mb-1">(ચ) મરણ દાખલો આપનાર કચેરી</label>
+                <input type="text" id="dec-cert-office" placeholder="દા.ત. રાજકોટ મહાનગરપાલિકા" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5: Section (2) Heirs & Sub-Heirs -->
+        <div id="card-heirs" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <h2 class="text-sm font-bold text-govNavy flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-govNavy text-white flex items-center justify-center text-xs font-bold">(૨)</span>
+              વારસદારોની વિગત (Heirs &amp; Sub-Heirs)
+            </h2>
+
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+              <input type="checkbox" id="no-heirs-check" class="w-4 h-4 rounded border-slate-300 text-govNavy focus:ring-govNavy" />
+              <span>વારસદાર નથી.</span>
+            </label>
+          </div>
+
+          <div id="heirs-editor-section" class="space-y-3">
+            <div id="heirs-list" class="space-y-3"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <button type="button" id="btn-add-heir" class="w-full py-2.5 px-3 rounded-lg border-2 border-dashed border-govNavy/40 text-govNavy hover:bg-govNavy/5 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                <span>+ વારસદાર ઉમેરો (Add Heir)</span>
+              </button>
+              <button type="button" id="btn-add-sub-heir" class="w-full py-2.5 px-3 rounded-lg border-2 border-dashed border-amber-600/50 text-amber-800 hover:bg-amber-50 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                <span id="btn-add-sub-heir-label">+ પેટા વારસદાર ઉમેરો (#1 માં)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 6: Section (3) Land / Property Details -->
+        <div id="card-properties" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <h2 class="text-sm font-bold text-govNavy flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-govNavy text-white flex items-center justify-center text-xs font-bold">(૩)</span>
+              જમીન / મિલકતની વિગત (Property Details)
+            </h2>
+          </div>
+
+          <div id="properties-list" class="space-y-3"></div>
+
+          <button type="button" id="btn-add-property" class="w-full py-2.5 px-3 rounded-lg border-2 border-dashed border-govNavy/40 text-govNavy hover:bg-govNavy/5 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+            <span>+ મિલકત ઉમેરો (Add Property)</span>
+          </button>
+        </div>
+
+        <!-- Card 7: Execution Place & Date -->
+        <div id="card-execution" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+          <h2 class="text-sm font-bold text-govNavy border-b border-slate-100 pb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-govNavy text-white flex items-center justify-center text-xs font-bold">૪</span>
+            સ્થળ અને તારીખ
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="exec-place" class="block text-xs font-semibold text-slate-700 mb-1">સ્થળ</label>
+              <input type="text" id="exec-place" placeholder="દા.ત. રાજકોટ" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+            </div>
+            <div>
+              <label for="exec-date" class="block text-xs font-semibold text-slate-700 mb-1">સોગંદનામું તારીખ (DD/MM/YYYY)</label>
+              <div class="relative flex items-center">
+                <input type="text" id="exec-date" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" class="w-full rounded-lg border border-slate-300 pl-3 pr-10 py-2 text-sm focus:ring-2 focus:ring-govNavy/30 focus:border-govNavy outline-none" />
+                <div class="absolute right-1.5 flex items-center justify-center w-7 h-7 rounded-md text-slate-500 hover:text-govNavy hover:bg-slate-100" title="કેલેન્ડરમાંથી તારીખ પસંદ કરો">
+                  <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <input type="date" data-date-picker-for="exec-date" aria-label="સોગંદનામું તારીખ પસંદ કરો" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: Live A4 Document Preview -->
+      <section id="preview-pane" class="hidden lg:block relative w-full lg:flex-1 lg:min-w-0 lg:h-full lg:overflow-y-auto bg-slate-200/80">
+        <div class="no-print sticky top-0 z-10 bg-slate-200/95 backdrop-blur border-b border-slate-300 px-4 py-2 flex items-center justify-between text-xs text-slate-700">
+          <span class="font-semibold">લાઈવ A4 પ્રિવ્યુ (PDF / Word મુજબ સમાન)</span>
+          <span id="margin-indicator" class="text-[11px] font-medium text-slate-600">Top: 25mm | Bottom: 25mm | Left Punch: 20mm</span>
+        </div>
+
+        <div class="preview-scale-outer">
+          <div id="preview-scale-inner" class="preview-scale-inner">
+            <div id="pdf-document" class="a4-sheet">
+              <div class="page-break-guide no-print"><span>પેજ-૧ અંત (અંદાજિત)</span></div>
+              <div class="punch-center-mark" title="પંચ કરવા માટેનું મધ્ય નિશાન (148.5 mm)" aria-hidden="true"></div>
+
+              <div class="doc-header">
+                <div style="font-size: 14pt; font-weight: 700; line-height: 1.4;">
+                  ઓફલાઈન નોટરાઈઝ સોગંદનામું-કમ-પેઢીનામું
+                </div>
+                <div style="font-size: 10.5pt; font-weight: 700; margin-top: 2px;">
+                  (મહેસૂલ વિભાગના તા.૨૩/૧૨/૨૦૨૬ ના પરિપત્ર ક્રમાંક: RD/PRM/e-file/15/2026/8914/J)
+                </div>
+              </div>
+
+              <table class="doc-applicant-table">
+                <tr>
+                  <td class="doc-applicant-label">હું</td>
+                  <td class="doc-applicant-val-cell"><span id="out-app-name" class="doc-applicant-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="doc-applicant-label"><span id="out-app-rel-label">પુત્ર/પુત્રી/પત્ની</span></td>
+                  <td class="doc-applicant-val-cell"><span id="out-app-rel-name" class="doc-applicant-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="doc-applicant-label">ઉંમર:</td>
+                  <td class="doc-applicant-val-cell"><span id="out-app-age" class="doc-applicant-val"></span> <span>વર્ષ</span></td>
+                </tr>
+                <tr>
+                  <td class="doc-applicant-label">મોબાઈલ નંબર:</td>
+                  <td class="doc-applicant-val-cell"><span id="out-app-mobile" class="doc-applicant-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="doc-applicant-label">વ્યવસાય:</td>
+                  <td class="doc-applicant-val-cell"><span id="out-app-occupation" class="doc-applicant-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="doc-applicant-label">ઈ-મેઈલ(વૈકલ્પિક):</td>
+                  <td class="doc-applicant-val-cell"><span id="out-app-email" class="doc-applicant-val" style="word-break: break-all;"></span></td>
+                </tr>
+              </table>
+
+              <div style="font-weight: 600; margin-top: 10px; margin-bottom: 4px; break-after: avoid; page-break-after: avoid;">રહેવાસી:</div>
+              <table class="doc-info-table" style="margin-bottom: 20px;">
+                <tr>
+                  <td class="doc-addr-label">મકાન નં./સર્વે નં.</td>
+                  <td class="doc-addr-colon">:</td>
+                  <td class="doc-addr-val-cell"><span id="out-addr-house" class="doc-val-full"></span></td>
+                </tr>
+                <tr>
+                  <td class="doc-addr-label">ગામ / વોર્ડ</td>
+                  <td class="doc-addr-colon">:</td>
+                  <td class="doc-addr-val-cell"><span id="out-addr-village" class="doc-val-full"></span></td>
+                </tr>
+                <tr>
+                  <td class="doc-addr-label">તાલુકો</td>
+                  <td class="doc-addr-colon">:</td>
+                  <td class="doc-addr-val-cell"><span id="out-addr-taluka" class="doc-val-full"></span></td>
+                </tr>
+                <tr>
+                  <td class="doc-addr-label">જિલ્લો</td>
+                  <td class="doc-addr-colon">:</td>
+                  <td class="doc-addr-val-cell"><span id="out-addr-district" class="doc-val-full"></span></td>
+                </tr>
+                <tr>
+                  <td class="doc-addr-label">પિન કોડ</td>
+                  <td class="doc-addr-colon">:</td>
+                  <td class="doc-addr-val-cell"><span id="out-addr-pincode" class="doc-val-full"></span></td>
+                </tr>
+              </table>
+
+              <p class="doc-indented-para" style="margin: 0 0 14px 0;">
+                હું ભારતનો નાગરિક છું અને આ સોગંદનામું કરવા કાનુની રીતે સક્ષમ છું.
+              </p>
+              <p class="doc-indented-para" style="margin: 0 0 20px 0;">
+                આથી, અમો સહી કરનાર <span id="out-oath-signatory" class="doc-val doc-val-wide"></span> તે અમારા ધર્મના સોંગદ ઉપર જાહેર કરીએ છીએ કે, અમો ઉપરના સરનામે રહીએ છીએ અને <span id="out-oath-purpose" class="doc-val"></span> હેતુ, અમારા કાયદેસરના વારસદારો, પરિણિત/અપરિણિત દિકરીઓ સહિત, નીચે મુજબ છે.
+              </p>
+
+              <div id="out-sec1-living" class="doc-section-block avoid-break" style="display: none; margin-bottom: 20px;">
+                <div class="doc-section-heading">(૧)&nbsp;&nbsp;&nbsp;પેઢીનામું કરનાર હયાત વ્યક્તિની વિગત:</div>
+                <table class="doc-box-table">
+                  <tr>
+                    <td style="width: 50%;">(ક) નામ: <span id="out-liv-name" class="doc-val-plain"></span></td>
+                    <td style="width: 50%;">(ખ) સરનામું: <span id="out-liv-addr" class="doc-val-plain"></span></td>
+                  </tr>
+                  <tr>
+                    <td>(ગ) ઉંમર: <span id="out-liv-age" class="doc-val-plain"></span></td>
+                    <td>(ઘ) જાતિ: <span id="out-liv-gender" class="doc-val-plain"></span></td>
+                  </tr>
+                </table>
+              </div>
+
+              <div id="out-sec1-or" style="display: none; text-align: center; font-weight: 700; margin: 10px 0;">અથવા</div>
+
+              <div id="out-sec1-deceased" class="doc-section-block avoid-break" style="margin-bottom: 20px;">
+                <div class="doc-section-heading">(૧)&nbsp;&nbsp;&nbsp;અવસાન પામનારની વિગત:</div>
+                <table class="doc-box-table">
+                  <tr>
+                    <td colspan="2">(ક) અવસાન પામનારનું પૂરૂં નામ: <span id="out-dec-name" class="doc-val-plain"></span></td>
+                  </tr>
+                  <tr>
+                    <td style="width: 48%;">(ખ) જાતિ: <span id="out-dec-gender" class="doc-val-plain"></span></td>
+                    <td style="width: 52%;">(ગ) મરણ તારીખ: <span id="out-dec-death-date" class="doc-val-plain"></span></td>
+                  </tr>
+                  <tr>
+                    <td>(ઘ) મરણ દાખલા નંબર: <span id="out-dec-cert-no" class="doc-val-plain"></span></td>
+                    <td>(ચ) મરણ દાખલો આપનાર કચેરી: <span id="out-dec-cert-office" class="doc-val-plain"></span></td>
+                  </tr>
+                </table>
+              </div>
+
+              <div id="out-sec2-block" class="doc-section-block" style="margin-bottom: 20px;">
+                <div class="doc-section-heading">(૨)&nbsp;&nbsp;&nbsp;વારસદારોની વિગત:</div>
+                <div id="out-heirs-table-wrap">
+                  <table class="doc-heirs-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 8%;">ક્રમ</th>
+                        <th style="width: 26%;">વારસદારનું પુરુ નામ</th>
+                        <th style="width: 9%;">જાતિ</th>
+                        <th style="width: 8%;">ઉંમર</th>
+                        <th style="width: 24%;">સરનામું</th>
+                        <th style="width: 12%;">સબંધ</th>
+                        <th style="width: 13%;">વૈવાહિક<br />સ્થિતી</th>
+                      </tr>
+                    </thead>
+                    <tbody id="out-heirs-tbody"></tbody>
+                  </table>
+                </div>
+                <div id="out-no-heirs" style="display: none; text-align: center; font-weight: 700; padding: 8px 0; border: 1px solid #334155; margin-top: 6px;">
+                  વારસદાર નથી.
+                </div>
+              </div>
+
+              <div id="out-sec3-block" class="doc-section-block" style="margin-bottom: 20px;">
+                <div class="doc-section-heading">
+                  (૩)&nbsp;&nbsp;&nbsp;જમીન/મિલકતની વિગત (જે મહેસૂલી કામગીરી માટે પેઢીનામુ તૈયાર કરવાનું હોય તેની સંપૂર્ણ વિગત)
+                </div>
+                <div id="out-properties-container"></div>
+              </div>
+
+              <ol class="doc-declarations">
+                <li>આથી ભવિષ્યમાં વારસદારો બાકી રહેવા કે અન્ય વારસો ઉમેરવા સબંધી અથવા ખોટી માહિતી આપી પેઢીનામું કરાવવા સબંધે પ્રશ્ન ઉપસ્થિત થાય તો તેની સંપૂર્ણ જવાબદારી અમો સોંગદનામુ કરનારની રહેશે.</li>
+                <li>ઉક્ત પેઢીનામામાં અમોએ <strong>તમામ પરિણિત/અપરિણિત દિકરીઓનો સમાવેશ કરેલ છે</strong> અને કાયદેસરના સાચા વારસદારો બાકી રાખેલ નથી.</li>
+                <li>મેં કોઈપણ મહત્વની હકીકત દબાવી, છુપાવી અથવા ખોટી રીતે રજૂ કરી નથી.</li>
+                <li>મને સંપૂર્ણ જાણ છે કે ખોટો પુરાવો આપવો, ખોટું સોગંદનામું કરવું, ખોટી ઘોષણા કરવી અથવા જાહેર સેવકને ખોટી માહિતી આપવી કાનૂન મુજબ દંડનીય ગુનો છે.</li>
+                <li>જો આ સોગંદનામું-કમ-પેઢીનામામાં આપેલ કોઈપણ માહિતી ખોટી, ભ્રામક અથવા અયોગ્ય સાબિત થાય, તો હું ભારતીય ન્યાય સંહિતા, 2023 તથા લાગુ પડતા અન્ય કાયદાઓ મુજબ દંડ અને/અથવા ફોજદારી કાર્યવાહી માટે જવાબદાર રહીશ.</li>
+                <li>ખોટી માહિતી આપવાના કારણે થનારા તમામ કાનૂની પરિણામોની સંપૂર્ણ જવાબદારી હું સ્વીકારું છું.</li>
+                <li>આ સોગંદનામું-કમ-પેઢીનામું મેં કોઈ દબાણ, પ્રલોભન, અથવા બળજબરી વિના અને સંપૂર્ણ સ્વેચ્છાએ તથા સ્વસ્થ માનસિક સ્થિતિમાં કર્યું છે.</li>
+                <li>આ સોગંદનામું-કમ-પેઢીનામામાં ઉપર જણાવેલ હેતુસર સંબંધિત સત્તાધિકારી સમક્ષ રજૂ કરવા માટે કરવામાં આવે છે.</li>
+                <li>અહીં દર્શાવેલ તમામ હકીકતો મારી જાણ અને વિશ્વાસ મુજબ તથા ઉપલબ્ધ દસ્તાવેજી વિગતો સાચી, યથાર્થ, ખરી અને કાનૂની રીતે માન્ય છે.</li>
+              </ol>
+
+              <div class="avoid-break doc-signature-block">
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="width: 31%; vertical-align: bottom; padding-bottom: 4px; padding-right: 4px;">
+                      <div style="margin-bottom: 10px;">
+                        સ્થળ: <span id="out-exec-place" class="doc-val" style="min-width: 96px;"></span>
+                      </div>
+                      <div>
+                        તારીખ: <span id="out-exec-date" class="doc-val" style="min-width: 92px;"></span>
+                      </div>
+                    </td>
+                    <td style="width: 21%; text-align: center; vertical-align: bottom; padding: 0 3mm 2px 2mm;">
+                      <div class="doc-photo-box">
+                        <div class="doc-photo-box-inner">પાસપોર્ટ ફોટો લગાવવો</div>
+                      </div>
+                    </td>
+                    <td style="width: 48%; text-align: center; vertical-align: bottom; padding-top: 0;">
+                      <div class="sig-thumb-space" aria-hidden="true">&nbsp;</div>
+                      <div style="font-weight: 700; border-top: 1px solid #334155; display: inline-block; padding-top: 4px; min-width: 240px;">
+                        સોગંદકર્તાશ્રીના હસ્તાક્ષર/અંગુઠાનુ નિશાન
+                      </div>
+                      <div style="margin-top: 2px; font-weight: 600;">
+                        (<span id="out-sig-name">નામ</span>)
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Page Bottom Disclaimer Footer -->
+  <footer class="no-print shrink-0 bg-slate-900 text-slate-300 border-t border-slate-800">
+    <div class="w-full px-4 sm:px-6 py-2.5 text-[11px] sm:text-xs leading-relaxed space-y-1">
+      <p>
+        <strong class="text-amber-300">અસ્વીકરણ (Disclaimer):</strong>
+        આ ટૂલ દ્વારા જનરેટ થયેલ ફોર્મેટ અથવા દસ્તાવેજના ઉપયોગથી થતા કોઈપણ નુકસાન, દાવા કે કાનૂની પરિણામ માટે સંપૂર્ણપણે ઉપયોગકર્તા/સોગંદકર્તા પોતે જ જવાબદાર રહેશે. સોગંદનામાના સોગંદ (Oath) મુજબ તમામ વિગતોની ચકાસણી કરવી અને સાચી વિગતો જાહેર કરવી તે સંપૂર્ણપણે સોગંદકર્તાની એકમાત્ર જવાબદારી છે.
+      </p>
+      <p class="text-slate-400">
+        Users/deponents are solely responsible for any loss, damages, or legal consequences arising out of the format generated by this tool. It is their sole responsibility to verify and accurately declare all details as stated in the oath of the affidavit.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const A4_WIDTH_MM = 210;
+    const A4_HEIGHT_MM = 297;
+    const A4_CENTER_Y_MM = A4_HEIGHT_MM / 2;
+    const PUNCH_LEFT_MARGIN_MM = 20;
+    const PUNCH_DASH_LEFT_MM = 3;
+    const PUNCH_DASH_WIDTH_MM = 3.5;
+    const PUNCH_DASH_THICKNESS_MM = 0.3;
+    const RIGHT_MARGIN_MM = 14;
+    const BOTTOM_MARGIN_MM = 25;
+
+    const COMPULSORY_FIELDS = [
+      { id: 'app-name', label: 'હું (સોગંદકર્તાનું પૂરું નામ)' },
+      { id: 'app-rel-type', label: 'સંબંધ (પુત્ર/પુત્રી/પત્ની)' },
+      { id: 'app-rel-name', label: 'પિતા / પતિનું પૂરું નામ' },
+      { id: 'app-age', label: 'ઉંમર (વર્ષ)' },
+      { id: 'app-mobile', label: 'મોબાઈલ નંબર' },
+      { id: 'app-occupation', label: 'વ્યવસાય' }
+    ];
+
+    const LIVING_COMPULSORY_FIELDS = [
+      { id: 'liv-name', label: 'હયાત વ્યક્તિ - (ક) નામ' },
+      { id: 'liv-addr', label: 'હયાત વ્યક્તિ - (ખ) સરનામું' },
+      { id: 'liv-age', label: 'હયાત વ્યક્તિ - (ગ) ઉંમર' },
+      { id: 'liv-gender', label: 'હયાત વ્યક્તિ - (ઘ) જાતિ' }
+    ];
+
+    let signatoryManuallyEdited = false;
+    let nextIdCounter = 1;
+    let activeParentHeirId = null;
+
+    let heirs = [createEmptyHeir()];
+    let properties = [createEmptyProperty()];
+
+    function createEmptyHeir(overrides = {}) {
+      return { id: 'h_' + (nextIdCounter++), name: '', gender: '', age: '', address: '', relation: '', marital: '', subHeirs: [], ...overrides };
+    }
+    function createEmptySubHeir(overrides = {}) {
+      return { id: 'sh_' + (nextIdCounter++), name: '', gender: '', age: '', address: '', relation: '', marital: '', subHeirs: [], ...overrides };
+    }
+    function createEmptyProperty(overrides = {}) {
+      return { id: 'p_' + (nextIdCounter++), district: '', taluka: '', village: '', surveyNo: '', ...overrides };
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        error: 'bg-rose-700 text-white border-rose-600',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function getTodayDDMMYYYY() {
+      const now = new Date();
+      return `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function buildSafeFileBaseName(fallback = 'Pedhinamu_Affidavit') {
+      const rawName = (document.getElementById('app-name')?.value || '').trim();
+      const cleaned = rawName.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 48);
+      return `${cleaned || fallback}_${getTodayISO()}`;
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function formatDateTyping(raw) {
+      const digits = String(raw || '').replace(/\D/g, '').slice(0, 8);
+      if (digits.length <= 2) return digits;
+      if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+    }
+
+    function ddmmyyyyToISO(str) {
+      const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(str || '').trim());
+      if (!match) return '';
+      return `${match[3]}-${match[2]}-${match[1]}`;
+    }
+
+    function isoToDDMMYYYY(iso) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
+      if (!match) return '';
+      return `${match[3]}/${match[2]}/${match[1]}`;
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('left-sidebar')?.classList.remove('-translate-x-full');
+      document.getElementById('sidebar-backdrop')?.classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('left-sidebar')?.classList.add('-translate-x-full');
+      document.getElementById('sidebar-backdrop')?.classList.add('hidden');
+    }
+
+    function toggleDesktopSidebar() {
+      const sidebar = document.getElementById('left-sidebar');
+      if (!sidebar) return;
+      sidebar.classList.toggle('sidebar-collapsed');
+      requestAnimationFrame(scalePreviewToFit);
+      setTimeout(scalePreviewToFit, 230);
+    }
+
+    function getSelectedSec1Mode() {
+      return document.querySelector('input[name="sec1-mode"]:checked')?.value || 'deceased';
+    }
+
+    function syncPurposeForSec1Mode(mode) {
+      const purposeSel = document.getElementById('oath-purpose');
+      const customPurposeWrap = document.getElementById('custom-purpose-wrap');
+      const customPurposeInput = document.getElementById('oath-purpose-custom');
+      if (!purposeSel) return;
+
+      if (mode === 'living') {
+        purposeSel.value = 'હયાતીમાં હક દાખલ';
+      } else {
+        // Applies to 'deceased' and 'both'
+        purposeSel.value = 'વારસાઈ';
+      }
+
+      customPurposeWrap?.classList.add('hidden');
+      if (customPurposeInput) customPurposeInput.value = '';
+    }
+
+    function clearFieldValidationError(el) {
+      if (!el || !el.classList) return;
+      el.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
+      if (el.tagName === 'INPUT' || el.tagName === 'SELECT') el.classList.add('border-slate-300');
+    }
+
+    function syncLivingCompulsoryState() {
+      const mode = getSelectedSec1Mode();
+      const isLivingActive = mode === 'living' || mode === 'both';
+      LIVING_COMPULSORY_FIELDS.forEach((field) => {
+        const el = document.getElementById(field.id);
+        if (!el) return;
+        el.required = isLivingActive;
+        if (!isLivingActive) clearFieldValidationError(el);
+      });
+    }
+
+    function validateCompulsoryFields() {
+      const mode = getSelectedSec1Mode();
+      const requiredFields = [
+        ...COMPULSORY_FIELDS,
+        ...(mode === 'living' || mode === 'both' ? LIVING_COMPULSORY_FIELDS : [])
+      ];
+
+      const missing = [];
+      requiredFields.forEach((field) => {
+        const el = document.getElementById(field.id);
+        if (!el) return;
+        if (!(el.value || '').trim()) {
+          el.classList.remove('border-slate-300');
+          el.classList.add('border-rose-500', 'ring-2', 'ring-rose-200', 'bg-rose-50/40');
+          missing.push({ el, label: field.label });
+        } else {
+          clearFieldValidationError(el);
+        }
+      });
+
+      if (missing.length > 0) {
+        if (window.innerWidth < 1024) setMobileTab('form');
+        const first = missing[0];
+        first.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        first.el.focus();
+        const extra = missing.length > 1 ? ` (+${missing.length - 1} અન્ય)` : '';
+        showToast(`કૃપા કરીને ફરજિયાત વિગતો ભરો: ${first.label}${extra}`, 'error');
+        return false;
+      }
+      return true;
+    }
+
+    function getSelectedTopMarginMm() {
+      const preset = document.getElementById('top-margin-preset')?.value || '25';
+      let topMm = preset === 'custom' ? parseFloat(document.getElementById('top-margin-custom')?.value || '25') : parseFloat(preset);
+      if (!Number.isFinite(topMm)) topMm = 25;
+      return Math.min(140, Math.max(10, topMm));
+    }
+
+    function applyPageMargins() {
+      const topMm = getSelectedTopMarginMm();
+      const punchPrintTopMm = Math.max(0, A4_CENTER_Y_MM - topMm - PUNCH_DASH_THICKNESS_MM / 2).toFixed(2);
+      const docEl = document.getElementById('pdf-document');
+      if (docEl) docEl.style.padding = `${topMm}mm ${RIGHT_MARGIN_MM}mm ${BOTTOM_MARGIN_MM}mm ${PUNCH_LEFT_MARGIN_MM}mm`;
+      const guideEl = document.querySelector('.page-break-guide');
+      if (guideEl) guideEl.style.top = `${A4_HEIGHT_MM - BOTTOM_MARGIN_MM}mm`;
+      const indicatorEl = document.getElementById('margin-indicator');
+      if (indicatorEl) indicatorEl.textContent = `Top: ${topMm}mm | Bottom: ${BOTTOM_MARGIN_MM}mm | Left Punch: ${PUNCH_LEFT_MARGIN_MM}mm`;
+      const dynamicStyle = document.getElementById('dynamic-print-margins');
+      if (dynamicStyle) {
+        dynamicStyle.textContent = `
+          @page { size: ${A4_WIDTH_MM}mm ${A4_HEIGHT_MM}mm; margin: ${topMm}mm ${RIGHT_MARGIN_MM}mm ${BOTTOM_MARGIN_MM}mm ${PUNCH_DASH_LEFT_MM}mm; }
+          @media print {
+            .punch-center-mark { position: absolute !important; left: 0 !important; top: ${punchPrintTopMm}mm !important; }
+          }
+        `;
+      }
+      requestAnimationFrame(scalePreviewToFit);
+    }
+
+    function scalePreviewToFit() {
+      const pane = document.getElementById('preview-pane');
+      const outer = pane?.querySelector('.preview-scale-outer');
+      const inner = document.getElementById('preview-scale-inner');
+      const docEl = document.getElementById('pdf-document');
+      if (!pane || !outer || !inner || !docEl || outer.clientWidth === 0) return;
+      const availableWidth = Math.max(240, outer.clientWidth - 24);
+      const docWidth = docEl.offsetWidth || inner.offsetWidth || 794;
+      const scale = Math.min(1, availableWidth / docWidth);
+      inner.style.transform = `scale(${scale})`;
+      inner.style.height = `${Math.ceil(docEl.offsetHeight * scale)}px`;
+    }
+
+    function setMobileTab(tab) {
+      const formPane = document.getElementById('form-pane');
+      const previewPane = document.getElementById('preview-pane');
+      const tabForm = document.getElementById('tab-form');
+      const tabPreview = document.getElementById('tab-preview');
+      if (!formPane || !previewPane || !tabForm || !tabPreview) return;
+      formPane.classList.add('lg:block');
+      previewPane.classList.add('lg:block');
+      const showForm = tab === 'form';
+      formPane.classList.toggle('hidden', !showForm);
+      previewPane.classList.toggle('hidden', showForm);
+      tabForm.classList.toggle('text-amber-300', showForm);
+      tabForm.classList.toggle('border-amber-400', showForm);
+      tabForm.classList.toggle('text-slate-300', !showForm);
+      tabForm.classList.toggle('border-transparent', !showForm);
+      tabPreview.classList.toggle('text-amber-300', !showForm);
+      tabPreview.classList.toggle('border-amber-400', !showForm);
+      tabPreview.classList.toggle('text-slate-300', showForm);
+      tabPreview.classList.toggle('border-transparent', showForm);
+      if (!showForm) requestAnimationFrame(scalePreviewToFit);
+    }
+
+    function findHeirById(targetId, list = heirs) {
+      if (!targetId) return null;
+      for (const node of list) {
+        if (node.id === targetId) return node;
+        if (Array.isArray(node.subHeirs) && node.subHeirs.length > 0) {
+          const found = findHeirById(targetId, node.subHeirs);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    function findHeirMetaById(targetId, list = heirs, prefix = '') {
+      if (!targetId) return null;
+      for (let i = 0; i < list.length; i++) {
+        const node = list[i];
+        const sr = prefix ? `${prefix}.${i + 1}` : String(i + 1);
+        if (node.id === targetId) return { node, sr };
+        if (Array.isArray(node.subHeirs) && node.subHeirs.length > 0) {
+          const found = findHeirMetaById(targetId, node.subHeirs, sr);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    function removeHeirById(targetId, list = heirs) {
+      return list.filter((node) => node.id !== targetId).map((node) => {
+        if (Array.isArray(node.subHeirs) && node.subHeirs.length > 0) {
+          node.subHeirs = removeHeirById(targetId, node.subHeirs);
+        }
+        return node;
+      });
+    }
+
+    function updateSubHeirButtonLabel() {
+      const labelEl = document.getElementById('btn-add-sub-heir-label');
+      if (!labelEl) return;
+      if (!heirs.length) { labelEl.textContent = '+ પેટા વારસદાર ઉમેરો'; return; }
+      let meta = findHeirMetaById(activeParentHeirId);
+      if (!meta) {
+        const lastIdx = heirs.length - 1;
+        activeParentHeirId = heirs[lastIdx].id;
+        meta = { node: heirs[lastIdx], sr: String(lastIdx + 1) };
+      }
+      labelEl.textContent = `+ પેટા વારસદાર ઉમેરો (#${meta.sr} માં)`;
+    }
+
+    function renderHeirNode(node, sr, depth = 0) {
+      const isRoot = depth === 0;
+      const isActive = node.id === activeParentHeirId;
+      const canRemove = !isRoot || heirs.length > 1;
+      const depthAccents = [
+        { border: 'border-amber-400', bg: 'bg-amber-50/50', title: 'text-amber-900' },
+        { border: 'border-sky-400', bg: 'bg-sky-50/50', title: 'text-sky-900' },
+        { border: 'border-emerald-400', bg: 'bg-emerald-50/50', title: 'text-emerald-900' },
+        { border: 'border-violet-400', bg: 'bg-violet-50/50', title: 'text-violet-900' }
+      ];
+      const accent = depthAccents[(depth - 1) % depthAccents.length];
+      const wrapperClass = isRoot
+        ? `heir-node-card rounded-xl border ${isActive ? 'border-govNavy/60 ring-1 ring-govNavy/20' : 'border-slate-200'} bg-slate-50/70 p-3 space-y-2.5 transition`
+        : `heir-node-card mt-2.5 ${depth <= 3 ? 'ml-3 sm:ml-4' : 'ml-1.5 sm:ml-2.5'} pl-3 border-l-2 ${accent.border} ${accent.bg} ${isActive ? 'ring-1 ring-amber-500/50' : ''} rounded-r-lg p-2.5 sm:p-3 space-y-2.5 transition`;
+      const titleClass = isRoot ? 'text-xs font-bold text-govNavy' : `text-xs font-bold ${accent.title}`;
+      const titleText = isRoot ? `વારસદાર #${sr}` : `પેટા વારસદાર #${sr}`;
+      const namePlaceholder = isRoot ? 'વારસદારનું પૂરું નામ (મૃતક હોય તો સ્વ. લખો)' : 'પેટા વારસદારનું પૂરું નામ (મૃતક હોય તો સ્વ. લખો)';
+      const relationPlaceholder = isRoot ? 'સબંધ (દા.ત. પત્ની / પુત્ર / પુત્રી)' : 'સબંધ (દા.ત. પૌત્ર / પૌત્રી / પ્રપૌત્ર)';
+      const childrenHtml = (node.subHeirs || []).map((child, cIdx) => renderHeirNode(child, `${sr}.${cIdx + 1}`, depth + 1)).join('');
+
+      return `
+        <div class="${wrapperClass}" data-node-card-id="${node.id}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="${titleClass}">${titleText}</span>
+            <div class="flex items-center gap-2">
+              <button type="button" class="btn-inline-add-sub text-[11px] font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 px-2 py-1 rounded-md transition" data-parent-id="${node.id}">+ પેટા વારસદાર</button>
+              ${canRemove ? `<button type="button" class="btn-remove-node text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-0.5 rounded hover:bg-rose-50" data-remove-id="${node.id}">દૂર કરો</button>` : ''}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="sm:col-span-2">
+              <input type="text" data-node-field="name" data-node-id="${node.id}" value="${escapeHtml(node.name)}" placeholder="${namePlaceholder}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm outline-none focus:border-govNavy" />
+            </div>
+            <div>
+              <select data-node-field="gender" data-node-id="${node.id}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm outline-none focus:border-govNavy">
+                <option value="">જાતિ પસંદ કરો</option>
+                <option value="પુરુષ" ${node.gender === 'પુરુષ' ? 'selected' : ''}>પુરુષ</option>
+                <option value="સ્ત્રી" ${node.gender === 'સ્ત્રી' ? 'selected' : ''}>સ્ત્રી</option>
+                <option value="અન્ય" ${node.gender === 'અન્ય' ? 'selected' : ''}>અન્ય</option>
+              </select>
+            </div>
+            <div>
+              <input type="text" data-node-field="age" data-node-id="${node.id}" value="${escapeHtml(node.age)}" placeholder="ઉંમર (દા.ત. 48 અથવા -)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm outline-none focus:border-govNavy" />
+            </div>
+            <div class="sm:col-span-2">
+              <input type="text" data-node-field="address" data-node-id="${node.id}" value="${escapeHtml(node.address)}" placeholder="સરનામું" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm outline-none focus:border-govNavy" />
+            </div>
+            <div>
+              <input type="text" data-node-field="relation" data-node-id="${node.id}" value="${escapeHtml(node.relation)}" placeholder="${relationPlaceholder}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm outline-none focus:border-govNavy" />
+            </div>
+            <div>
+              <select data-node-field="marital" data-node-id="${node.id}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm outline-none focus:border-govNavy">
+                <option value="">વૈવાહિક સ્થિતી</option>
+                <option value="પરિણિત" ${node.marital === 'પરિણિત' ? 'selected' : ''}>પરિણિત</option>
+                <option value="અપરિણિત" ${node.marital === 'અપરિણિત' ? 'selected' : ''}>અપરિણિત</option>
+                <option value="વિધવા" ${node.marital === 'વિધવા' ? 'selected' : ''}>વિધવા</option>
+                <option value="વિધુર" ${node.marital === 'વિધુર' ? 'selected' : ''}>વિધુર</option>
+                <option value="છૂટાછેડા" ${node.marital === 'છૂટાછેડા' ? 'selected' : ''}>છૂટાછેડા</option>
+              </select>
+            </div>
+          </div>
+          ${childrenHtml}
+        </div>
+      `;
+    }
+
+    function renderHeirsEditor() {
+      const container = document.getElementById('heirs-list');
+      if (!container) return;
+      if (!heirs.length) heirs.push(createEmptyHeir());
+      if (!findHeirById(activeParentHeirId)) activeParentHeirId = heirs[heirs.length - 1].id;
+      container.innerHTML = heirs.map((heir, idx) => renderHeirNode(heir, String(idx + 1), 0)).join('');
+      updateSubHeirButtonLabel();
+    }
+
+    function addHeir() {
+      const h = createEmptyHeir();
+      heirs.push(h);
+      activeParentHeirId = h.id;
+      renderHeirsEditor();
+      updatePreview();
+    }
+
+    function addSubHeirTo(parentId) {
+      let parent = findHeirById(parentId);
+      if (!parent && heirs.length) parent = heirs[heirs.length - 1];
+      if (!parent) return;
+      if (!Array.isArray(parent.subHeirs)) parent.subHeirs = [];
+      parent.subHeirs.push(createEmptySubHeir());
+      activeParentHeirId = parent.id;
+      renderHeirsEditor();
+      updatePreview();
+    }
+
+    function renderPropertiesEditor() {
+      const container = document.getElementById('properties-list');
+      if (!container) return;
+      if (!properties.length) properties.push(createEmptyProperty());
+      container.innerHTML = properties.map((prop, idx) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5" data-prop-card-id="${prop.id}">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-govNavy">મિલકત #${idx + 1}</span>
+            ${properties.length > 1 ? `<button type="button" class="btn-remove-property text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-0.5 rounded hover:bg-rose-50" data-prop-id="${prop.id}">દૂર કરો</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">(ક) જિલ્લો</label>
+              <input type="text" data-prop-field="district" data-prop-id="${prop.id}" value="${escapeHtml(prop.district)}" placeholder="દા.ત. રાજકોટ" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm outline-none focus:border-govNavy" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">(ખ) તાલુકો</label>
+              <input type="text" data-prop-field="taluka" data-prop-id="${prop.id}" value="${escapeHtml(prop.taluka)}" placeholder="દા.ત. રાજકોટ" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm outline-none focus:border-govNavy" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">(ગ) ગામ</label>
+              <input type="text" data-prop-field="village" data-prop-id="${prop.id}" value="${escapeHtml(prop.village)}" placeholder="દા.ત. કોઠારીયા" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm outline-none focus:border-govNavy" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">(ઘ) સરવે/બ્લોક નંબર</label>
+              <input type="text" data-prop-field="surveyNo" data-prop-id="${prop.id}" value="${escapeHtml(prop.surveyNo)}" placeholder="દા.ત. રે.સ.નં. ૧૪૨/પૈકી ૧" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm outline-none focus:border-govNavy" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addProperty() {
+      properties.push(createEmptyProperty());
+      renderPropertiesEditor();
+      updatePreview();
+    }
+
+    function getFormState() {
+      const val = (id) => (document.getElementById(id)?.value || '').trim();
+      const purposeSelect = val('oath-purpose');
+      const purpose = purposeSelect === 'અન્ય' ? val('oath-purpose-custom') : purposeSelect;
+      const appName = val('app-name');
+      return {
+        appName,
+        appRelType: val('app-rel-type'),
+        appRelName: val('app-rel-name'),
+        appAge: val('app-age'),
+        appMobile: val('app-mobile'),
+        appOccupation: val('app-occupation'),
+        appEmail: val('app-email'),
+        addrHouse: val('addr-house'),
+        addrVillage: val('addr-village'),
+        addrTaluka: val('addr-taluka'),
+        addrDistrict: val('addr-district'),
+        addrPincode: val('addr-pincode'),
+        signatory: val('oath-signatory') || appName,
+        purpose,
+        sec1Mode: getSelectedSec1Mode(),
+        livName: val('liv-name'),
+        livAddr: val('liv-addr'),
+        livAge: val('liv-age'),
+        livGender: val('liv-gender'),
+        decName: val('dec-name'),
+        decGender: val('dec-gender'),
+        decDeathDate: val('dec-death-date'),
+        decCertNo: val('dec-cert-no'),
+        decCertOffice: val('dec-cert-office'),
+        noHeirs: Boolean(document.getElementById('no-heirs-check')?.checked),
+        execPlace: val('exec-place'),
+        execDate: val('exec-date')
+      };
+    }
+
+    function setInlineVal(id, value) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (value) { el.textContent = value; el.classList.remove('empty'); }
+      else { el.textContent = '\u00A0'; el.classList.add('empty'); }
+    }
+
+    function flattenHeirsRows(list = heirs, prefix = '', depth = 0, out = []) {
+      list.forEach((node, idx) => {
+        const sr = prefix ? `${prefix}.${idx + 1}` : String(idx + 1);
+        out.push({ sr, depth, name: node.name || '', gender: node.gender || '', age: node.age || '', address: node.address || '', relation: node.relation || '', marital: node.marital || '' });
+        if (Array.isArray(node.subHeirs) && node.subHeirs.length > 0) flattenHeirsRows(node.subHeirs, sr, depth + 1, out);
+      });
+      return out;
+    }
+
+    function updatePreview() {
+      const s = getFormState();
+      document.getElementById('out-app-name').textContent = s.appName;
+      document.getElementById('out-app-rel-label').textContent = s.appRelType || 'પુત્ર/પુત્રી/પત્ની';
+      document.getElementById('out-app-rel-name').textContent = s.appRelName;
+      const ageEl = document.getElementById('out-app-age');
+      if (ageEl) {
+        if (s.appAge) { ageEl.textContent = s.appAge; ageEl.classList.remove('doc-age-blank'); }
+        else { ageEl.textContent = ''; ageEl.classList.add('doc-age-blank'); }
+      }
+      document.getElementById('out-app-mobile').textContent = s.appMobile;
+      document.getElementById('out-app-occupation').textContent = s.appOccupation;
+      document.getElementById('out-app-email').textContent = s.appEmail;
+
+      setInlineVal('out-addr-house', s.addrHouse);
+      setInlineVal('out-addr-village', s.addrVillage);
+      setInlineVal('out-addr-taluka', s.addrTaluka);
+      setInlineVal('out-addr-district', s.addrDistrict);
+      setInlineVal('out-addr-pincode', s.addrPincode);
+      setInlineVal('out-oath-signatory', s.signatory);
+      setInlineVal('out-oath-purpose', s.purpose);
+
+      const showLiving = s.sec1Mode === 'living' || s.sec1Mode === 'both';
+      const showDeceased = s.sec1Mode === 'deceased' || s.sec1Mode === 'both';
+      document.getElementById('form-living-wrap').classList.toggle('hidden', !showLiving);
+      document.getElementById('form-deceased-wrap').classList.toggle('hidden', !showDeceased);
+      document.getElementById('out-sec1-living').style.display = showLiving ? 'block' : 'none';
+      document.getElementById('out-sec1-or').style.display = s.sec1Mode === 'both' ? 'block' : 'none';
+      document.getElementById('out-sec1-deceased').style.display = showDeceased ? 'block' : 'none';
+
+      document.getElementById('out-liv-name').textContent = s.livName;
+      document.getElementById('out-liv-addr').textContent = s.livAddr;
+      document.getElementById('out-liv-age').textContent = s.livAge;
+      document.getElementById('out-liv-gender').textContent = s.livGender;
+      document.getElementById('out-dec-name').textContent = s.decName;
+      document.getElementById('out-dec-gender').textContent = s.decGender;
+      document.getElementById('out-dec-death-date').textContent = s.decDeathDate;
+      document.getElementById('out-dec-cert-no').textContent = s.decCertNo;
+      document.getElementById('out-dec-cert-office').textContent = s.decCertOffice;
+
+      const heirsEditorSec = document.getElementById('heirs-editor-section');
+      const heirsTableWrap = document.getElementById('out-heirs-table-wrap');
+      const noHeirsOut = document.getElementById('out-no-heirs');
+      if (heirsEditorSec) heirsEditorSec.style.display = s.noHeirs ? 'none' : 'block';
+      if (heirsTableWrap) heirsTableWrap.style.display = s.noHeirs ? 'none' : 'block';
+      if (noHeirsOut) noHeirsOut.style.display = s.noHeirs ? 'block' : 'none';
+
+      const tbody = document.getElementById('out-heirs-tbody');
+      if (tbody) {
+        tbody.innerHTML = flattenHeirsRows().map((row) => {
+          const indentPx = row.depth > 0 ? Math.min(row.depth * 12, 48) : 0;
+          return `
+            <tr>
+              <td style="text-align: center;">${escapeHtml(row.sr)}</td>
+              <td style="${indentPx ? `padding-left: ${indentPx}px;` : ''}">${escapeHtml(row.name)}</td>
+              <td style="text-align: center;">${escapeHtml(row.gender)}</td>
+              <td style="text-align: center;">${escapeHtml(row.age)}</td>
+              <td>${escapeHtml(row.address)}</td>
+              <td style="text-align: center;">${escapeHtml(row.relation)}</td>
+              <td style="text-align: center;">${escapeHtml(row.marital)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const propContainer = document.getElementById('out-properties-container');
+      if (propContainer) {
+        if (properties.length <= 1) {
+          const p = properties[0] || {};
+          propContainer.innerHTML = `
+            <table class="doc-box-table">
+              <tr>
+                <td style="width: 50%;">(ક) જિલ્લો: <span class="doc-val-plain">${escapeHtml(p.district)}</span></td>
+                <td style="width: 50%;">(ખ) તાલુકો: <span class="doc-val-plain">${escapeHtml(p.taluka)}</span></td>
+              </tr>
+              <tr>
+                <td>(ગ) ગામ: <span class="doc-val-plain">${escapeHtml(p.village)}</span></td>
+                <td>(ઘ) સરવે/બ્લોક નંબર: <span class="doc-val-plain">${escapeHtml(p.surveyNo)}</span></td>
+              </tr>
+            </table>
+          `;
+        } else {
+          propContainer.innerHTML = `
+            <table class="doc-heirs-table">
+              <thead>
+                <tr>
+                  <th style="width: 9%;">ક્રમ</th>
+                  <th style="width: 21%;">(ક) જિલ્લો</th>
+                  <th style="width: 21%;">(ખ) તાલુકો</th>
+                  <th style="width: 22%;">(ગ) ગામ</th>
+                  <th style="width: 27%;">(ઘ) સરવે/બ્લોક નંબર</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${properties.map((p, idx) => `
+                  <tr>
+                    <td style="text-align: center;">${idx + 1}</td>
+                    <td>${escapeHtml(p.district)}</td>
+                    <td>${escapeHtml(p.taluka)}</td>
+                    <td>${escapeHtml(p.village)}</td>
+                    <td>${escapeHtml(p.surveyNo)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+      }
+
+      setInlineVal('out-exec-place', s.execPlace);
+      setInlineVal('out-exec-date', s.execDate);
+      document.getElementById('out-sig-name').textContent = s.appName || 'નામ';
+      syncLivingCompulsoryState();
+      requestAnimationFrame(scalePreviewToFit);
+    }
+
+    function stripHeirIds(list = []) {
+      return list.map((node) => ({
+        name: node.name || '', gender: node.gender || '', age: node.age || '', address: node.address || '', relation: node.relation || '', marital: node.marital || '',
+        subHeirs: Array.isArray(node.subHeirs) ? stripHeirIds(node.subHeirs) : []
+      }));
+    }
+
+    function hydrateHeirs(list = [], isSub = false) {
+      if (!Array.isArray(list)) return [];
+      return list.map((item) => {
+        const factory = isSub ? createEmptySubHeir : createEmptyHeir;
+        return factory({
+          name: String(item?.name ?? ''), gender: String(item?.gender ?? ''), age: String(item?.age ?? ''),
+          address: String(item?.address ?? ''), relation: String(item?.relation ?? ''), marital: String(item?.marital ?? ''),
+          subHeirs: hydrateHeirs(item?.subHeirs, true)
+        });
+      });
+    }
+
+    function exportJsonData() {
+      const raw = (id) => document.getElementById(id)?.value ?? '';
+      const payload = {
+        schema: 'gujarat-pedhinamu-affidavit',
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        settings: {
+          topMarginPreset: raw('top-margin-preset') || '25',
+          topMarginCustom: raw('top-margin-custom') || '25'
+        },
+        form: {
+          appName: raw('app-name'), appRelType: raw('app-rel-type'), appRelName: raw('app-rel-name'),
+          appAge: raw('app-age'), appMobile: raw('app-mobile'), appOccupation: raw('app-occupation'), appEmail: raw('app-email'),
+          addrHouse: raw('addr-house'), addrVillage: raw('addr-village'), addrTaluka: raw('addr-taluka'), addrDistrict: raw('addr-district'), addrPincode: raw('addr-pincode'),
+          oathSignatory: raw('oath-signatory'), signatoryManuallyEdited,
+          oathPurpose: raw('oath-purpose'), oathPurposeCustom: raw('oath-purpose-custom'),
+          sec1Mode: getSelectedSec1Mode(),
+          livName: raw('liv-name'), livAddr: raw('liv-addr'), livAge: raw('liv-age'), livGender: raw('liv-gender'),
+          decName: raw('dec-name'), decGender: raw('dec-gender'), decDeathDate: raw('dec-death-date'), decCertNo: raw('dec-cert-no'), decCertOffice: raw('dec-cert-office'),
+          noHeirs: Boolean(document.getElementById('no-heirs-check')?.checked),
+          execPlace: raw('exec-place'), execDate: raw('exec-date')
+        },
+        heirs: stripHeirIds(heirs),
+        properties: properties.map((p) => ({ district: p.district || '', taluka: p.taluka || '', village: p.village || '', surveyNo: p.surveyNo || '' }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      triggerBlobDownload(blob, `${buildSafeFileBaseName('Pedhinamu_Data')}.json`);
+      closeMobileSidebar();
+      showToast('ફોર્મનો ડેટા JSON ફાઈલ તરીકે સેવ થઈ ગયો છે.', 'success');
+    }
+
+    function applyImportedJson(data) {
+      if (!data || typeof data !== 'object' || !data.form || typeof data.form !== 'object') throw new Error('Invalid JSON structure');
+      const f = data.form;
+      const setVal = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) { el.value = value != null ? String(value) : ''; clearFieldValidationError(el); }
+      };
+      const preset = data.settings?.topMarginPreset || '25';
+      const customTop = data.settings?.topMarginCustom || '25';
+      setVal('top-margin-preset', preset);
+      setVal('top-margin-custom', customTop);
+      document.getElementById('custom-top-margin-wrap')?.classList.toggle('hidden', preset !== 'custom');
+
+      setVal('app-name', f.appName); setVal('app-rel-type', f.appRelType); setVal('app-rel-name', f.appRelName);
+      setVal('app-age', f.appAge); setVal('app-mobile', f.appMobile); setVal('app-occupation', f.appOccupation); setVal('app-email', f.appEmail);
+      setVal('addr-house', f.addrHouse); setVal('addr-village', f.addrVillage); setVal('addr-taluka', f.addrTaluka); setVal('addr-district', f.addrDistrict); setVal('addr-pincode', f.addrPincode);
+      setVal('oath-signatory', f.oathSignatory);
+      signatoryManuallyEdited = Boolean(f.signatoryManuallyEdited);
+      setVal('oath-purpose', f.oathPurpose); setVal('oath-purpose-custom', f.oathPurposeCustom);
+      document.getElementById('custom-purpose-wrap')?.classList.toggle('hidden', f.oathPurpose !== 'અન્ય');
+
+      const validModes = ['deceased', 'living', 'both'];
+      const mode = validModes.includes(f.sec1Mode) ? f.sec1Mode : 'deceased';
+      const modeRadio = document.querySelector(`input[name="sec1-mode"][value="${mode}"]`);
+      if (modeRadio) modeRadio.checked = true;
+
+      setVal('liv-name', f.livName); setVal('liv-addr', f.livAddr); setVal('liv-age', f.livAge); setVal('liv-gender', f.livGender);
+      setVal('dec-name', f.decName); setVal('dec-gender', f.decGender); setVal('dec-death-date', f.decDeathDate); setVal('dec-cert-no', f.decCertNo); setVal('dec-cert-office', f.decCertOffice);
+      const noHeirsEl = document.getElementById('no-heirs-check');
+      if (noHeirsEl) noHeirsEl.checked = Boolean(f.noHeirs);
+      setVal('exec-place', f.execPlace); setVal('exec-date', f.execDate);
+
+      ['dec-death-date', 'exec-date'].forEach((id) => {
+        const picker = document.querySelector(`input[data-date-picker-for="${id}"]`);
+        const iso = ddmmyyyyToISO(document.getElementById(id)?.value || '');
+        if (picker) picker.value = iso;
+      });
+
+      const hydratedHeirs = hydrateHeirs(data.heirs, false);
+      heirs = hydratedHeirs.length ? hydratedHeirs : [createEmptyHeir()];
+      activeParentHeirId = heirs[heirs.length - 1].id;
+
+      const hydratedProps = Array.isArray(data.properties)
+        ? data.properties.map((p) => createEmptyProperty({ district: String(p?.district ?? ''), taluka: String(p?.taluka ?? ''), village: String(p?.village ?? ''), surveyNo: String(p?.surveyNo ?? '') }))
+        : [];
+      properties = hydratedProps.length ? hydratedProps : [createEmptyProperty()];
+
+      renderHeirsEditor();
+      renderPropertiesEditor();
+      applyPageMargins();
+      updatePreview();
+    }
+
+    function handleJsonImportFile(event) {
+      const input = event.target;
+      const file = input?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          applyImportedJson(JSON.parse(String(reader.result || '')));
+          closeMobileSidebar();
+          showToast('JSON ફાઈલમાંથી તમામ વિગતો સફળતાપૂર્વક લોડ થઈ ગઈ છે.', 'success');
+        } catch (err) {
+          showToast('માન્ય JSON ફાઈલ નથી. કૃપા કરીને આ ટૂલમાંથી એક્સપોર્ટ કરેલી JSON ફાઈલ પસંદ કરો.', 'error');
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.onerror = () => { showToast('ફાઈલ વાંચવામાં ભૂલ આવી. ફરી પ્રયાસ કરો.', 'error'); input.value = ''; };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function copyApplicantToLiving() {
+      const s = getFormState();
+      const fullAddress = [s.addrHouse, s.addrVillage, s.addrTaluka, s.addrDistrict, s.addrPincode].filter(Boolean).join(', ');
+      document.getElementById('liv-name').value = s.appName;
+      document.getElementById('liv-addr').value = fullAddress;
+      document.getElementById('liv-age').value = s.appAge ? `${s.appAge} વર્ષ` : '';
+      if (s.appRelType === 'પુત્ર') document.getElementById('liv-gender').value = 'પુરુષ';
+      else if (s.appRelType === 'પુત્રી' || s.appRelType === 'પત્ની') document.getElementById('liv-gender').value = 'સ્ત્રી';
+      LIVING_COMPULSORY_FIELDS.forEach((f) => clearFieldValidationError(document.getElementById(f.id)));
+      updatePreview();
+      showToast('અરજદારની વિગત હયાત વ્યક્તિમાં કોપી થઈ ગઈ છે.', 'success');
+    }
+
+    function fillSampleData() {
+      document.getElementById('app-name').value = 'પટેલ રમેશભાઈ મગનભાઈ';
+      document.getElementById('app-rel-type').value = 'પુત્ર';
+      document.getElementById('app-rel-name').value = 'મગનભાઈ ભગવાનભાઈ પટેલ';
+      document.getElementById('app-age').value = '48';
+      document.getElementById('app-mobile').value = '9825012345';
+      document.getElementById('app-occupation').value = 'ખેતી';
+      document.getElementById('app-email').value = 'ramesh.patel@example.com';
+
+      document.getElementById('addr-house').value = 'પ્લોટ નં. ૨૪, શિવમ પાર્ક સોસાયટી';
+      document.getElementById('addr-village').value = 'કોઠારીયા';
+      document.getElementById('addr-taluka').value = 'રાજકોટ';
+      document.getElementById('addr-district').value = 'રાજકોટ';
+      document.getElementById('addr-pincode').value = '360002';
+
+      signatoryManuallyEdited = false;
+      document.getElementById('oath-signatory').value = 'પટેલ રમેશભાઈ મગનભાઈ';
+      document.getElementById('oath-purpose').value = 'વારસાઈ';
+      document.getElementById('custom-purpose-wrap').classList.add('hidden');
+      document.getElementById('oath-purpose-custom').value = '';
+
+      const decRadio = document.querySelector('input[name="sec1-mode"][value="deceased"]');
+      if (decRadio) decRadio.checked = true;
+
+      document.getElementById('dec-name').value = 'મગનભાઈ ભગવાનભાઈ પટેલ';
+      document.getElementById('dec-gender').value = 'પુરુષ';
+      document.getElementById('dec-death-date').value = '14/08/2025';
+      document.getElementById('dec-cert-no').value = 'RMC/2025/04582';
+      document.getElementById('dec-cert-office').value = 'રાજકોટ મહાનગરપાલિકા';
+      document.getElementById('no-heirs-check').checked = false;
+
+      heirs = [
+        createEmptyHeir({ name: 'પટેલ શાંતાબેન મગનભાઈ', gender: 'સ્ત્રી', age: '72', address: 'કોઠારીયા, તા.જિ. રાજકોટ', relation: 'પત્ની', marital: 'વિધવા' }),
+        createEmptyHeir({
+          name: 'સ્વ. પટેલ શ્યામભાઈ મગનભાઈ', gender: 'પુરુષ', age: '-', address: 'કોઠારીયા, તા.જિ. રાજકોટ', relation: 'પુત્ર (મૃતક)', marital: 'પરિણિત',
+          subHeirs: [
+            createEmptySubHeir({ name: 'પટેલ વિકાસભાઈ શ્યામભાઈ', gender: 'પુરુષ', age: '26', address: 'કોઠારીયા, તા.જિ. રાજકોટ', relation: 'પૌત્ર', marital: 'પરિણિત' }),
+            createEmptySubHeir({ name: 'પટેલ હિરેનભાઈ શ્યામભાઈ', gender: 'પુરુષ', age: '22', address: 'કોઠારીયા, તા.જિ. રાજકોટ', relation: 'પૌત્ર', marital: 'અપરિણિત' })
+          ]
+        }),
+        createEmptyHeir({ name: 'પટેલ રમેશભાઈ મગનભાઈ', gender: 'પુરુષ', age: '48', address: 'કોઠારીયા, તા.જિ. રાજકોટ', relation: 'પુત્ર', marital: 'પરિણિત' }),
+        createEmptyHeir({ name: 'પટેલ ગીતાબેન કમલેશભાઈ', gender: 'સ્ત્રી', age: '41', address: 'ગોંડલ, જિ. રાજકોટ', relation: 'પુત્રી', marital: 'પરિણિત' })
+      ];
+      activeParentHeirId = heirs[1].id;
+
+      properties = [
+        createEmptyProperty({ district: 'રાજકોટ', taluka: 'રાજકોટ', village: 'કોઠારીયા', surveyNo: 'રે.સ.નં. ૧૪૨/પૈકી ૧' }),
+        createEmptyProperty({ district: 'રાજકોટ', taluka: 'રાજકોટ', village: 'કોઠારીયા', surveyNo: 'રે.સ.નં. ૧૪૫/૨' })
+      ];
+
+      document.getElementById('exec-place').value = 'રાજકોટ';
+      document.getElementById('exec-date').value = getTodayDDMMYYYY();
+      [...COMPULSORY_FIELDS, ...LIVING_COMPULSORY_FIELDS].forEach((f) => clearFieldValidationError(document.getElementById(f.id)));
+      renderHeirsEditor();
+      renderPropertiesEditor();
+      updatePreview();
+      closeMobileSidebar();
+      showToast('નમૂનાની સંપૂર્ણ વિગતો ભરાઈ ગઈ છે.', 'success');
+    }
+
+    function resetForm() {
+      const clearIds = [
+        'app-name', 'app-rel-type', 'app-rel-name', 'app-age', 'app-mobile', 'app-occupation', 'app-email',
+        'addr-house', 'addr-village', 'addr-taluka', 'addr-district', 'addr-pincode',
+        'oath-signatory', 'oath-purpose', 'oath-purpose-custom',
+        'liv-name', 'liv-addr', 'liv-age', 'liv-gender',
+        'dec-name', 'dec-gender', 'dec-death-date', 'dec-cert-no', 'dec-cert-office',
+        'exec-place', 'exec-date'
+      ];
+      clearIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) { el.value = ''; clearFieldValidationError(el); }
+      });
+      signatoryManuallyEdited = false;
+      document.getElementById('custom-purpose-wrap').classList.add('hidden');
+      const decRadio = document.querySelector('input[name="sec1-mode"][value="deceased"]');
+      if (decRadio) decRadio.checked = true;
+      syncPurposeForSec1Mode('deceased');
+      document.getElementById('no-heirs-check').checked = false;
+      heirs = [createEmptyHeir()];
+      activeParentHeirId = heirs[0].id;
+      properties = [createEmptyProperty()];
+      renderHeirsEditor();
+      renderPropertiesEditor();
+      updatePreview();
+      closeMobileSidebar();
+      showToast('તમામ વિગતો ખાલી કરી દેવામાં આવી છે.', 'info');
+    }
+
+    function openPrintVectorPdf() {
+      if (!validateCompulsoryFields()) return;
+      closeMobileSidebar();
+      const topMm = getSelectedTopMarginMm();
+      const punchPrintTopMm = Math.max(0, A4_CENTER_Y_MM - topMm - PUNCH_DASH_THICKNESS_MM / 2).toFixed(2);
+      const sharedCss = document.getElementById('doc-shared-styles')?.textContent || '';
+      const docClone = document.getElementById('pdf-document').cloneNode(true);
+      docClone.removeAttribute('style');
+      docClone.querySelectorAll('.no-print').forEach((el) => el.remove());
+
+      const printWindow = window.open('', '_blank', 'width=900,height=1050');
+      if (!printWindow) { window.print(); return; }
+
+      const printHtml = `<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <title>ઓફલાઈન નોટરાઈઝ સોગંદનામું-કમ-પેઢીનામું</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    ${sharedCss}
+    @page { size: ${A4_WIDTH_MM}mm ${A4_HEIGHT_MM}mm; margin: ${topMm}mm ${RIGHT_MARGIN_MM}mm ${BOTTOM_MARGIN_MM}mm ${PUNCH_DASH_LEFT_MM}mm; }
+    html, body { margin: 0 !important; padding: 0 !important; background: #ffffff !important; color: #000000 !important; font-family: 'Noto Sans Gujarati', 'Inter', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .a4-sheet { width: 100% !important; min-height: auto !important; position: relative !important; padding: 0 0 0 ${PUNCH_LEFT_MARGIN_MM - PUNCH_DASH_LEFT_MM}mm !important; margin: 0 !important; box-sizing: border-box !important; box-shadow: none !important; background: #ffffff !important; }
+    .punch-center-mark { position: absolute !important; left: 0 !important; top: ${punchPrintTopMm}mm !important; width: ${PUNCH_DASH_WIDTH_MM}mm !important; height: 0 !important; border-top: ${PUNCH_DASH_THICKNESS_MM}mm solid #000000 !important; pointer-events: none !important; }
+  </style>
+</head>
+<body>
+  ${docClone.outerHTML}
+  <script>
+    window.onload = function () {
+      var runPrint = function () { setTimeout(function () { window.print(); }, 250); };
+      if (document.fonts && document.fonts.ready) { document.fonts.ready.then(runPrint); } else { runPrint(); }
+    };
+  <\/script>
+</body>
+</html>`;
+
+      printWindow.document.open();
+      printWindow.document.write(printHtml);
+      printWindow.document.close();
+    }
+
+    function downloadWordDoc() {
+      if (!validateCompulsoryFields()) return;
+      updatePreview();
+      closeMobileSidebar();
+
+      const s = getFormState();
+      const topMm = getSelectedTopMarginMm();
+
+      const cellP = (html, extraStyle = '') =>
+        `<p class="MsoNormal" style="margin:0;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;line-height:125%;${extraStyle}">${html}</p>`;
+
+      function wordSpacer(pt) {
+        return `<p class="MsoNormal" style="margin:0;padding:0;font-size:${pt}pt;line-height:${pt}pt;mso-line-height-rule:exactly;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;">&nbsp;</p>`;
+      }
+
+      const sectionHeading = (text) =>
+        `<p class="MsoNormal doc-section-heading" style="margin:0 0 6pt 0;mso-margin-top-alt:0pt;mso-margin-bottom-alt:6pt;font-weight:700;font-size:12pt;line-height:125%;page-break-after:avoid;mso-pagination:widow-orphan lines-together;">${text}</p>`;
+
+      const safeText = (v) => (v && String(v).trim() ? escapeHtml(v) : '&nbsp;');
+      const inlineUnderline = (v, minBlank = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') =>
+        `<span style="font-weight:700;text-decoration:underline;">&nbsp;${v && String(v).trim() ? escapeHtml(v) : minBlank}&nbsp;</span>`;
+
+      const tblBase = 'width:176mm;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;table-layout:fixed;';
+      const boxTd = 'border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;padding:5pt 6pt;vertical-align:top;font-size:12pt;line-height:125%;';
+      const gridTh = 'border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;padding:4pt 5pt;vertical-align:middle;text-align:center;font-weight:700;font-size:10.5pt;line-height:125%;background:#ffffff;';
+      const gridTd = 'border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;padding:4pt 5pt;vertical-align:top;font-size:10.5pt;line-height:125%;';
+
+      // 1. Header Table (176mm) + 28pt (~10mm) spacer
+      const headerHtml = `
+        <table class="doc-header" width="100%" cellspacing="0" cellpadding="0" border="0" style="${tblBase}">
+          <colgroup><col style="width:176mm;" /></colgroup>
+          <tr>
+            <td style="width:176mm;border:none;border-bottom:1.5pt solid #000000;mso-border-bottom-alt:solid windowtext 1.5pt;padding:0 0 6pt 0;text-align:center;">
+              ${cellP('ઓફલાઈન નોટરાઈઝ સોગંદનામું-કમ-પેઢીનામું', 'font-size:14pt;font-weight:700;text-align:center;line-height:125%;')}
+              ${cellP('(મહેસૂલ વિભાગના તા.૨૩/૧૨/૨૦૨૬ ના પરિપત્ર ક્રમાંક: RD/PRM/e-file/15/2026/8914/J)', 'font-size:10.5pt;font-weight:700;text-align:center;line-height:125%;margin-top:2pt;mso-margin-top-alt:2pt;')}
+            </td>
+          </tr>
+        </table>
+        ${wordSpacer(28)}
+      `;
+
+      // 2. Applicant Details Table (45mm + 131mm = 176mm) + 10pt spacer
+      const appRows = [
+        ['હું', safeText(s.appName)],
+        [escapeHtml(s.appRelType || 'પુત્ર/પુત્રી/પત્ની'), safeText(s.appRelName)],
+        ['ઉંમર:', `${s.appAge ? escapeHtml(s.appAge) : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'} <span style="font-weight:400;">વર્ષ</span>`],
+        ['મોબાઈલ નંબર:', safeText(s.appMobile)],
+        ['વ્યવસાય:', safeText(s.appOccupation)],
+        ['ઈ-મેઈલ(વૈકલ્પિક):', safeText(s.appEmail)]
+      ];
+      const applicantHtml = `
+        <table class="doc-applicant-table" width="100%" cellspacing="0" cellpadding="0" border="0" style="${tblBase}">
+          <colgroup>
+            <col style="width:45mm;" />
+            <col style="width:131mm;" />
+          </colgroup>
+          ${appRows.map(([label, val]) => `
+            <tr>
+              <td style="width:45mm;border:none;padding:4pt 5pt 4pt 0;vertical-align:bottom;font-size:12pt;line-height:125%;white-space:nowrap;">${cellP(label)}</td>
+              <td style="width:131mm;border:none;border-bottom:1pt solid #000000;mso-border-bottom-alt:solid windowtext .5pt;padding:4pt 5pt;vertical-align:bottom;font-size:12pt;line-height:125%;">${cellP(val, 'font-weight:700;')}</td>
+            </tr>
+          `).join('')}
+        </table>
+        ${wordSpacer(10)}
+      `;
+
+      // 3. Residential Address Heading + Table (38mm + 6mm + 132mm = 176mm) + 16pt spacer
+      const addrRows = [
+        ['મકાન નં./સર્વે નં.', s.addrHouse],
+        ['ગામ / વોર્ડ', s.addrVillage],
+        ['તાલુકો', s.addrTaluka],
+        ['જિલ્લો', s.addrDistrict],
+        ['પિન કોડ', s.addrPincode]
+      ];
+      const addressHtml = `
+        <p class="MsoNormal" style="margin:0 0 5pt 0;mso-margin-top-alt:0pt;mso-margin-bottom-alt:5pt;font-weight:700;font-size:12pt;line-height:125%;page-break-after:avoid;mso-pagination:widow-orphan lines-together;">રહેવાસી:</p>
+        <table class="doc-info-table" width="100%" cellspacing="0" cellpadding="0" border="0" style="${tblBase}">
+          <colgroup>
+            <col style="width:38mm;" />
+            <col style="width:6mm;" />
+            <col style="width:132mm;" />
+          </colgroup>
+          ${addrRows.map(([label, val]) => `
+            <tr>
+              <td style="width:38mm;border:none;padding:4pt 5pt 4pt 0;vertical-align:bottom;font-size:12pt;line-height:125%;white-space:nowrap;">${cellP(label)}</td>
+              <td style="width:6mm;border:none;padding:4pt 2pt;vertical-align:bottom;text-align:center;font-size:12pt;line-height:125%;">${cellP(':', 'text-align:center;')}</td>
+              <td style="width:132mm;border:none;border-bottom:1pt solid #000000;mso-border-bottom-alt:solid windowtext .5pt;padding:4pt 5pt;vertical-align:bottom;font-size:12pt;line-height:125%;">${cellP(safeText(val), 'font-weight:700;')}</td>
+            </tr>
+          `).join('')}
+        </table>
+        ${wordSpacer(16)}
+      `;
+
+      // 4. Citizenship & Oath Paragraphs + 16pt spacer
+      const oathHtml = `
+        <p class="MsoNormal doc-indented-para" style="margin:0 0 8pt 0;mso-margin-top-alt:0pt;mso-margin-bottom-alt:8pt;text-align:justify;text-indent:12mm;font-size:12pt;line-height:125%;">
+          હું ભારતનો નાગરિક છું અને આ સોગંદનામું કરવા કાનુની રીતે સક્ષમ છું.
+        </p>
+        <p class="MsoNormal doc-indented-para" style="margin:0;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;text-align:justify;text-indent:12mm;font-size:12pt;line-height:125%;">
+          આથી, અમો સહી કરનાર ${inlineUnderline(s.signatory, '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')} તે અમારા ધર્મના સોંગદ ઉપર જાહેર કરીએ છીએ કે, અમો ઉપરના સરનામે રહીએ છીએ અને ${inlineUnderline(s.purpose, '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')} હેતુ, અમારા કાયદેસરના વારસદારો, પરિણિત/અપરિણિત દિકરીઓ સહિત, નીચે મુજબ છે.
+        </p>
+        ${wordSpacer(16)}
+      `;
+
+      // 5. Section (1) Living / Deceased
+      const showLiving = s.sec1Mode === 'living' || s.sec1Mode === 'both';
+      const showDeceased = s.sec1Mode === 'deceased' || s.sec1Mode === 'both';
+      let sec1Html = '';
+
+      if (showLiving) {
+        sec1Html += `
+          ${sectionHeading('(૧)&nbsp;&nbsp;&nbsp;પેઢીનામું કરનાર હયાત વ્યક્તિની વિગત:')}
+          <table class="doc-box-table" width="100%" cellspacing="0" cellpadding="0" border="1" style="${tblBase}border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;">
+            <colgroup>
+              <col style="width:88mm;" />
+              <col style="width:88mm;" />
+            </colgroup>
+            <tr>
+              <td style="width:88mm;${boxTd}">${cellP(`(ક) નામ: <strong>${safeText(s.livName)}</strong>`)}</td>
+              <td style="width:88mm;${boxTd}">${cellP(`(ખ) સરનામું: <strong>${safeText(s.livAddr)}</strong>`)}</td>
+            </tr>
+            <tr>
+              <td style="width:88mm;${boxTd}">${cellP(`(ગ) ઉંમર: <strong>${safeText(s.livAge)}</strong>`)}</td>
+              <td style="width:88mm;${boxTd}">${cellP(`(ઘ) જાતિ: <strong>${safeText(s.livGender)}</strong>`)}</td>
+            </tr>
+          </table>
+        `;
+      }
+
+      if (s.sec1Mode === 'both') {
+        sec1Html += `
+          ${wordSpacer(8)}
+          <p class="MsoNormal" style="margin:0;text-align:center;font-weight:700;font-size:12pt;line-height:125%;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;">અથવા</p>
+          ${wordSpacer(8)}
+        `;
+      }
+
+      if (showDeceased) {
+        sec1Html += `
+          ${sectionHeading('(૧)&nbsp;&nbsp;&nbsp;અવસાન પામનારની વિગત:')}
+          <table class="doc-box-table" width="100%" cellspacing="0" cellpadding="0" border="1" style="${tblBase}border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;">
+            <colgroup>
+              <col style="width:84mm;" />
+              <col style="width:92mm;" />
+            </colgroup>
+            <tr>
+              <td colspan="2" style="width:176mm;${boxTd}">${cellP(`(ક) અવસાન પામનારનું પૂરૂં નામ: <strong>${safeText(s.decName)}</strong>`)}</td>
+            </tr>
+            <tr>
+              <td style="width:84mm;${boxTd}">${cellP(`(ખ) જાતિ: <strong>${safeText(s.decGender)}</strong>`)}</td>
+              <td style="width:92mm;${boxTd}">${cellP(`(ગ) મરણ તારીખ: <strong>${safeText(s.decDeathDate)}</strong>`)}</td>
+            </tr>
+            <tr>
+              <td style="width:84mm;${boxTd}">${cellP(`(ઘ) મરણ દાખલા નંબર: <strong>${safeText(s.decCertNo)}</strong>`)}</td>
+              <td style="width:92mm;${boxTd}">${cellP(`(ચ) મરણ દાખલો આપનાર કચેરી: <strong>${safeText(s.decCertOffice)}</strong>`)}</td>
+            </tr>
+          </table>
+        `;
+      }
+      sec1Html += wordSpacer(16);
+
+      // 6. Section (2) Heirs Table (13+45+16+14+42+22+24 = 176mm) + 16pt spacer
+      let sec2Body = '';
+      if (s.noHeirs) {
+        sec2Body = `
+          <table class="doc-box-table" width="100%" cellspacing="0" cellpadding="0" border="1" style="${tblBase}border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;">
+            <colgroup><col style="width:176mm;" /></colgroup>
+            <tr>
+              <td style="width:176mm;${boxTd}text-align:center;">${cellP('વારસદાર નથી.', 'text-align:center;font-weight:700;')}</td>
+            </tr>
+          </table>
+        `;
+      } else {
+        const flatRows = flattenHeirsRows();
+        sec2Body = `
+          <table class="doc-heirs-table" width="100%" cellspacing="0" cellpadding="0" border="1" style="${tblBase}border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;">
+            <colgroup>
+              <col style="width:13mm;" />
+              <col style="width:45mm;" />
+              <col style="width:16mm;" />
+              <col style="width:14mm;" />
+              <col style="width:42mm;" />
+              <col style="width:22mm;" />
+              <col style="width:24mm;" />
+            </colgroup>
+            <thead>
+              <tr style="mso-header:yes;page-break-inside:avoid;">
+                <th style="width:13mm;${gridTh}">${cellP('ક્રમ', 'text-align:center;font-weight:700;font-size:10.5pt;')}</th>
+                <th style="width:45mm;${gridTh}">${cellP('વારસદારનું પુરુ નામ', 'text-align:center;font-weight:700;font-size:10.5pt;')}</th>
+                <th style="width:16mm;${gridTh}">${cellP('જાતિ', 'text-align:center;font-weight:700;font-size:10.5pt;')}</th>
+                <th style="width:14mm;${gridTh}">${cellP('ઉંમર', 'text-align:center;font-weight:700;font-size:10.5pt;')}</th>
+                <th style="width:42mm;${gridTh}">${cellP('સરનામું', 'text-align:center;font-weight:700;font-size:10.5pt;')}</th>
+                <th style="width:22mm;${gridTh}">${cellP('સબંધ', 'text-align:center;font-weight:700;font-size:10.5pt;')}</th>
+                <th style="width:24mm;${gridTh}">${cellP('વૈવાહિક<br/>સ્થિતી', 'text-align:center;font-weight:700;font-size:10.5pt;')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${flatRows.map((row) => {
+                const indentPt = row.depth > 0 ? Math.min(row.depth * 9, 36) : 0;
+                return `
+                  <tr style="page-break-inside:avoid;">
+                    <td style="width:13mm;${gridTd}text-align:center;">${cellP(safeText(row.sr), 'text-align:center;font-size:10.5pt;')}</td>
+                    <td style="width:45mm;${gridTd}${indentPt ? `padding-left:${5 + indentPt}pt;` : ''}">${cellP(safeText(row.name), 'font-size:10.5pt;')}</td>
+                    <td style="width:16mm;${gridTd}text-align:center;">${cellP(safeText(row.gender), 'text-align:center;font-size:10.5pt;')}</td>
+                    <td style="width:14mm;${gridTd}text-align:center;">${cellP(safeText(row.age), 'text-align:center;font-size:10.5pt;')}</td>
+                    <td style="width:42mm;${gridTd}">${cellP(safeText(row.address), 'font-size:10.5pt;')}</td>
+                    <td style="width:22mm;${gridTd}text-align:center;">${cellP(safeText(row.relation), 'text-align:center;font-size:10.5pt;')}</td>
+                    <td style="width:24mm;${gridTd}text-align:center;">${cellP(safeText(row.marital), 'text-align:center;font-size:10.5pt;')}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+      const sec2Html = `${sectionHeading('(૨)&nbsp;&nbsp;&nbsp;વારસદારોની વિગત:')}${sec2Body}${wordSpacer(16)}`;
+
+      // 7. Section (3) Properties Table (Single 88+88mm or Multi 15+37+37+39+48 = 176mm) + 16pt spacer
+      let sec3Body = '';
+      if (properties.length <= 1) {
+        const p = properties[0] || {};
+        sec3Body = `
+          <table class="doc-box-table" width="100%" cellspacing="0" cellpadding="0" border="1" style="${tblBase}border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;">
+            <colgroup>
+              <col style="width:88mm;" />
+              <col style="width:88mm;" />
+            </colgroup>
+            <tr>
+              <td style="width:88mm;${boxTd}">${cellP(`(ક) જિલ્લો: <strong>${safeText(p.district)}</strong>`)}</td>
+              <td style="width:88mm;${boxTd}">${cellP(`(ખ) તાલુકો: <strong>${safeText(p.taluka)}</strong>`)}</td>
+            </tr>
+            <tr>
+              <td style="width:88mm;${boxTd}">${cellP(`(ગ) ગામ: <strong>${safeText(p.village)}</strong>`)}</td>
+              <td style="width:88mm;${boxTd}">${cellP(`(ઘ) સરવે/બ્લોક નંબર: <strong>${safeText(p.surveyNo)}</strong>`)}</td>
+            </tr>
+          </table>
+        `;
+      } else {
+        sec3Body = `
+          <table class="doc-heirs-table" width="100%" cellspacing="0" cellpadding="0" border="1" style="${tblBase}border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;">
+            <colgroup>
+              <col style="width:15mm;" />
+              <col style="width:37mm;" />
+              <col style="width:37mm;" />
+              <col style="width:39mm;" />
+              <col style="width:48mm;" />
+            </colgroup>
+            <thead>
+              <tr style="mso-header:yes;page-break-inside:avoid;">
+                <th style="width:15mm;${gridTh}">${cellP('ક્રમ', 'text-align:center;font-weight:700;font-size:10.5pt;')}</th>
+                <th style="width:37mm;${gridTh}">${cellP('(ક) જિલ્લો', 'text-align:center;font-weight:700;font-size:10.5pt;')}</th>
+                <th style="width:37mm;${gridTh}">${cellP('(ખ) તાલુકો', 'text-align:center;font-weight:700;font-size:10.5pt;')}</th>
+                <th style="width:39mm;${gridTh}">${cellP('(ગ) ગામ', 'text-align:center;font-weight:700;font-size:10.5pt;')}</th>
+                <th style="width:48mm;${gridTh}">${cellP('(ઘ) સરવે/બ્લોક નંબર', 'text-align:center;font-weight:700;font-size:10.5pt;')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${properties.map((p, idx) => `
+                <tr style="page-break-inside:avoid;">
+                  <td style="width:15mm;${gridTd}text-align:center;">${cellP(String(idx + 1), 'text-align:center;font-size:10.5pt;')}</td>
+                  <td style="width:37mm;${gridTd}">${cellP(safeText(p.district), 'font-size:10.5pt;')}</td>
+                  <td style="width:37mm;${gridTd}">${cellP(safeText(p.taluka), 'font-size:10.5pt;')}</td>
+                  <td style="width:39mm;${gridTd}">${cellP(safeText(p.village), 'font-size:10.5pt;')}</td>
+                  <td style="width:48mm;${gridTd}">${cellP(safeText(p.surveyNo), 'font-size:10.5pt;')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+      const sec3Html = `${sectionHeading('(૩)&nbsp;&nbsp;&nbsp;જમીન/મિલકતની વિગત (જે મહેસૂલી કામગીરી માટે પેઢીનામુ તૈયાર કરવાનું હોય તેની સંપૂર્ણ વિગત)')}${sec3Body}${wordSpacer(16)}`;
+
+      // 8. 9 Legal Declaration Clauses (Hanging-indent MsoNormal paragraphs with 1.25 line spacing) + 18pt spacer
+      const declarations = [
+        'આથી ભવિષ્યમાં વારસદારો બાકી રહેવા કે અન્ય વારસો ઉમેરવા સબંધી અથવા ખોટી માહિતી આપી પેઢીનામું કરાવવા સબંધે પ્રશ્ન ઉપસ્થિત થાય તો તેની સંપૂર્ણ જવાબદારી અમો સોંગદનામુ કરનારની રહેશે.',
+        'ઉક્ત પેઢીનામામાં અમોએ <strong>તમામ પરિણિત/અપરિણિત દિકરીઓનો સમાવેશ કરેલ છે</strong> અને કાયદેસરના સાચા વારસદારો બાકી રાખેલ નથી.',
+        'મેં કોઈપણ મહત્વની હકીકત દબાવી, છુપાવી અથવા ખોટી રીતે રજૂ કરી નથી.',
+        'મને સંપૂર્ણ જાણ છે કે ખોટો પુરાવો આપવો, ખોટું સોગંદનામું કરવું, ખોટી ઘોષણા કરવી અથવા જાહેર સેવકને ખોટી માહિતી આપવી કાનૂન મુજબ દંડનીય ગુનો છે.',
+        'જો આ સોગંદનામું-કમ-પેઢીનામામાં આપેલ કોઈપણ માહિતી ખોટી, ભ્રામક અથવા અયોગ્ય સાબિત થાય, તો હું ભારતીય ન્યાય સંહિતા, 2023 તથા લાગુ પડતા અન્ય કાયદાઓ મુજબ દંડ અને/અથવા ફોજદારી કાર્યવાહી માટે જવાબદાર રહીશ.',
+        'ખોટી માહિતી આપવાના કારણે થનારા તમામ કાનૂની પરિણામોની સંપૂર્ણ જવાબદારી હું સ્વીકારું છું.',
+        'આ સોગંદનામું-કમ-પેઢીનામું મેં કોઈ દબાણ, પ્રલોભન, અથવા બળજબરી વિના અને સંપૂર્ણ સ્વેચ્છાએ તથા સ્વસ્થ માનસિક સ્થિતિમાં કર્યું છે.',
+        'આ સોગંદનામું-કમ-પેઢીનામામાં ઉપર જણાવેલ હેતુસર સંબંધિત સત્તાધિકારી સમક્ષ રજૂ કરવા માટે કરવામાં આવે છે.',
+        'અહીં દર્શાવેલ તમામ હકીકતો મારી જાણ અને વિશ્વાસ મુજબ તથા ઉપલબ્ધ દસ્તાવેજી વિગતો સાચી, યથાર્થ, ખરી અને કાનૂની રીતે માન્ય છે.'
+      ];
+      const declarationsHtml = declarations.map((text, idx) => `
+        <p class="MsoNormal doc-decl-p" style="margin:0 0 5pt 18pt;mso-margin-top-alt:0pt;mso-margin-bottom-alt:5pt;text-indent:-18pt;text-align:justify;font-size:12pt;line-height:125%;page-break-inside:avoid;">
+          ${idx + 1}.&nbsp;&nbsp;${text}
+        </p>
+      `).join('') + wordSpacer(18);
+
+      // 9. Signature, Passport Photo Box & Thumb-Impression Table (54mm + 38mm + 84mm = 176mm)
+      const signatureHtml = `
+        <table class="doc-signature-block" width="100%" cellspacing="0" cellpadding="0" border="0" style="${tblBase}page-break-inside:avoid;">
+          <colgroup>
+            <col style="width:54mm;" />
+            <col style="width:38mm;" />
+            <col style="width:84mm;" />
+          </colgroup>
+          <tr style="page-break-inside:avoid;">
+            <td style="width:54mm;border:none;vertical-align:bottom;padding:0 4pt 2pt 0;font-size:12pt;line-height:125%;">
+              <p class="MsoNormal" style="margin:0 0 8pt 0;mso-margin-top-alt:0pt;mso-margin-bottom-alt:8pt;font-size:12pt;line-height:125%;">
+                સ્થળ: ${inlineUnderline(s.execPlace, '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')}
+              </p>
+              <p class="MsoNormal" style="margin:0;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;font-size:12pt;line-height:125%;">
+                તારીખ: ${inlineUnderline(s.execDate, '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')}
+              </p>
+            </td>
+            <td style="width:38mm;border:none;vertical-align:bottom;text-align:center;padding:0 2mm 2pt 2mm;line-height:125%;">
+              <table cellspacing="0" cellpadding="0" border="1" align="center" style="width:30mm;height:38mm;border-collapse:collapse;border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;margin:0 auto;">
+                <tr>
+                  <td style="width:30mm;height:38mm;border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;text-align:center;vertical-align:middle;padding:3mm;line-height:125%;">
+                    ${cellP('પાસપોર્ટ ફોટો<br/>લગાવવો', 'text-align:center;font-size:10pt;color:#334155;line-height:125%;')}
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td style="width:84mm;border:none;vertical-align:bottom;text-align:center;padding:0 0 2pt 4pt;line-height:125%;">
+              ${wordSpacer(64)}
+              <table width="100%" cellspacing="0" cellpadding="0" border="0" style="width:78mm;border-collapse:collapse;margin:0 auto;">
+                <tr>
+                  <td style="border:none;border-top:1pt solid #334155;mso-border-top-alt:solid #334155 .5pt;padding:4pt 2pt 0 2pt;text-align:center;line-height:125%;">
+                    ${cellP('સોગંદકર્તાશ્રીના હસ્તાક્ષર/અંગુઠાનુ નિશાન', 'text-align:center;font-weight:700;font-size:11.5pt;line-height:125%;')}
+                  </td>
+                </tr>
+              </table>
+              <p class="MsoNormal" style="margin:3pt 0 0 0;mso-margin-top-alt:3pt;mso-margin-bottom-alt:0pt;text-align:center;font-weight:600;font-size:12pt;line-height:125%;">
+                (${escapeHtml(s.appName || 'નામ')})
+              </p>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      const wordHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <title>ઓફલાઈન નોટરાઈઝ સોગંદનામું-કમ-પેઢીનામું</title>
+  <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+  <style>
+    @page WordSection1 {
+      size: ${A4_WIDTH_MM}mm ${A4_HEIGHT_MM}mm;
+      margin: ${topMm}mm ${RIGHT_MARGIN_MM}mm ${BOTTOM_MARGIN_MM}mm ${PUNCH_LEFT_MARGIN_MM}mm;
+      mso-header-margin: 10mm;
+      mso-footer-margin: 10mm;
+      mso-paper-source: 0;
+    }
+    div.WordSection1 { page: WordSection1; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Gujarati', 'Shruti', 'Nirmala UI', sans-serif;
+      font-size: 12pt;
+      line-height: 125%;
+      color: #000000;
+    }
+    p.MsoNormal, li, td, th,
+    .doc-header, .doc-indented-para, .doc-section-heading, .doc-decl-p,
+    .doc-applicant-table td, .doc-info-table td, .doc-box-table td,
+    .doc-heirs-table th, .doc-heirs-table td, .doc-signature-block {
+      line-height: 125%;
+    }
+    p.MsoNormal {
+      margin: 0;
+      mso-margin-top-alt: 0pt;
+      mso-margin-bottom-alt: 0pt;
+      font-family: 'Noto Sans Gujarati', 'Shruti', 'Nirmala UI', sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="WordSection1">
+    ${headerHtml}
+    ${applicantHtml}
+    ${addressHtml}
+    ${oathHtml}
+    ${sec1Html}
+    ${sec2Html}
+    ${sec3Html}
+    ${declarationsHtml}
+    ${signatureHtml}
+  </div>
+</body>
+</html>`;
+
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+      triggerBlobDownload(blob, `${buildSafeFileBaseName('Pedhinamu_Affidavit')}.doc`);
+      showToast('Word ફાઈલ (.doc) સફળતાપૂર્વક ડાઉનલોડ થઈ ગઈ છે.', 'success');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btn-sidebar-mobile-open')?.addEventListener('click', openMobileSidebar);
+      document.getElementById('btn-sidebar-mobile-close')?.addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebar-backdrop')?.addEventListener('click', closeMobileSidebar);
+      document.getElementById('btn-sidebar-collapse')?.addEventListener('click', toggleDesktopSidebar);
+
+      document.getElementById('btn-save-pdf')?.addEventListener('click', openPrintVectorPdf);
+      document.getElementById('btn-download-word')?.addEventListener('click', downloadWordDoc);
+      document.getElementById('btn-export-json')?.addEventListener('click', exportJsonData);
+      document.getElementById('btn-import-json')?.addEventListener('click', () => document.getElementById('json-file-input')?.click());
+      document.getElementById('json-file-input')?.addEventListener('change', handleJsonImportFile);
+      document.getElementById('btn-sample')?.addEventListener('click', fillSampleData);
+      document.getElementById('btn-reset')?.addEventListener('click', resetForm);
+      document.getElementById('btn-copy-app-to-living')?.addEventListener('click', copyApplicantToLiving);
+
+      document.querySelectorAll('.nav-jump-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetEl = btn.dataset.scrollTarget ? document.getElementById(btn.dataset.scrollTarget) : null;
+          if (!targetEl) return;
+          if (window.innerWidth < 1024) { setMobileTab('form'); closeMobileSidebar(); }
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      document.getElementById('tab-form')?.addEventListener('click', () => setMobileTab('form'));
+      document.getElementById('tab-preview')?.addEventListener('click', () => setMobileTab('preview'));
+
+      const topPreset = document.getElementById('top-margin-preset');
+      const customTopWrap = document.getElementById('custom-top-margin-wrap');
+      const customTopInput = document.getElementById('top-margin-custom');
+      topPreset?.addEventListener('change', () => { customTopWrap?.classList.toggle('hidden', topPreset.value !== 'custom'); applyPageMargins(); });
+      customTopInput?.addEventListener('input', applyPageMargins);
+
+      const purposeSel = document.getElementById('oath-purpose');
+      const customPurposeWrap = document.getElementById('custom-purpose-wrap');
+      purposeSel?.addEventListener('change', () => { customPurposeWrap?.classList.toggle('hidden', purposeSel.value !== 'અન્ય'); updatePreview(); });
+
+      const appNameInput = document.getElementById('app-name');
+      const signatoryInput = document.getElementById('oath-signatory');
+      appNameInput?.addEventListener('input', () => {
+        if (!signatoryManuallyEdited && signatoryInput) signatoryInput.value = appNameInput.value;
+        updatePreview();
+      });
+      signatoryInput?.addEventListener('input', () => { signatoryManuallyEdited = Boolean(signatoryInput.value.trim()); updatePreview(); });
+
+      ['dec-death-date', 'exec-date'].forEach((id) => {
+        const textInput = document.getElementById(id);
+        const datePicker = document.querySelector(`input[data-date-picker-for="${id}"]`);
+        textInput?.addEventListener('input', () => {
+          const formatted = formatDateTyping(textInput.value);
+          if (textInput.value !== formatted) textInput.value = formatted;
+          if (datePicker) { const iso = ddmmyyyyToISO(formatted); if (iso) datePicker.value = iso; }
+          updatePreview();
+        });
+        datePicker?.addEventListener('change', () => {
+          const formatted = isoToDDMMYYYY(datePicker.value);
+          if (formatted && textInput) { textInput.value = formatted; updatePreview(); }
+        });
+      });
+
+      const formPane = document.getElementById('form-pane');
+      formPane?.addEventListener('input', (e) => {
+        const target = e.target;
+        clearFieldValidationError(target);
+        if (target.dataset.nodeField) {
+          const node = findHeirById(target.dataset.nodeId);
+          if (node) { node[target.dataset.nodeField] = target.value; activeParentHeirId = node.id; updateSubHeirButtonLabel(); }
+          updatePreview();
+          return;
+        }
+        if (target.name === 'sec1-mode') {
+          syncPurposeForSec1Mode(target.value);
+          updatePreview();
+          return;
+        }
+        if (target.id === 'no-heirs-check' || target.tagName === 'SELECT') updatePreview();
+      });
+
+      formPane?.addEventListener('change', (e) => {
+        const target = e.target;
+        clearFieldValidationError(target);
+        if (target.dataset.nodeField) {
+          const node = findHeirById(target.dataset.nodeId);
+          if (node) { node[target.dataset.nodeField] = target.value; activeParentHeirId = node.id; updateSubHeirButtonLabel(); }
+          updatePreview();
+          return;
+        }
+        if (target.name === 'sec1-mode' || target.id === 'no-heirs-check' || target.tagName === 'SELECT') updatePreview();
+      });
+
+      document.getElementById('heirs-list')?.addEventListener('click', (e) => {
+        const inlineSubBtn = e.target.closest('.btn-inline-add-sub');
+        if (inlineSubBtn) { addSubHeirTo(inlineSubBtn.dataset.parentId); return; }
+        const removeNodeBtn = e.target.closest('.btn-remove-node');
+        if (removeNodeBtn) {
+          heirs = removeHeirById(removeNodeBtn.dataset.removeId, heirs);
+          if (!heirs.length) heirs.push(createEmptyHeir());
+          if (!findHeirById(activeParentHeirId)) activeParentHeirId = heirs[heirs.length - 1].id;
+          renderHeirsEditor(); updatePreview(); return;
+        }
+        const card = e.target.closest('[data-node-card-id]');
+        if (card && card.dataset.nodeCardId !== activeParentHeirId) { activeParentHeirId = card.dataset.nodeCardId; updateSubHeirButtonLabel(); }
+      });
+
+      document.getElementById('btn-add-heir')?.addEventListener('click', addHeir);
+      document.getElementById('btn-add-sub-heir')?.addEventListener('click', () => addSubHeirTo(activeParentHeirId));
+
+      document.getElementById('properties-list')?.addEventListener('click', (e) => {
+        const removePropBtn = e.target.closest('.btn-remove-property');
+        if (removePropBtn) {
+          properties = properties.filter((p) => p.id !== removePropBtn.dataset.propId);
+          if (!properties.length) properties.push(createEmptyProperty());
+          renderPropertiesEditor(); updatePreview();
+        }
+      });
+      document.getElementById('btn-add-property')?.addEventListener('click', addProperty);
+
+      window.addEventListener('resize', scalePreviewToFit);
+      renderHeirsEditor();
+      renderPropertiesEditor();
+      applyPageMargins();
+      updatePreview();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(scalePreviewToFit));
+    });
+  </script>
+</body>
+</html>
