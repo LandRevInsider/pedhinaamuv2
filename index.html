@@ -177,15 +177,28 @@
       font-size: 12.5pt;
       line-height: 1.55;
       color: #000000;
+      overflow-wrap: anywhere;
+      word-wrap: break-word;
     }
     .a4-sheet p {
       margin: 0;
       font-size: 12.5pt;
+      overflow-wrap: anywhere;
+      word-wrap: break-word;
     }
     .a4-sheet table {
       border-collapse: collapse;
       width: 100%;
+      table-layout: fixed;
       font-size: 12.5pt;
+      box-sizing: border-box;
+    }
+    .a4-sheet th,
+    .a4-sheet td {
+      box-sizing: border-box;
+      overflow-wrap: anywhere;
+      word-wrap: break-word;
+      word-break: break-word;
     }
 
     .doc-header {
@@ -199,6 +212,7 @@
 
     .doc-applicant-table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
       margin-bottom: 10px;
     }
@@ -208,18 +222,22 @@
       font-size: 12.5pt;
     }
     .doc-applicant-label {
-      width: 1%;
+      width: 48mm;
       white-space: nowrap;
-      padding-right: 14px !important;
+      padding-right: 8px !important;
       font-weight: 400;
       border-bottom: none;
     }
     .doc-applicant-val-cell {
+      width: auto;
       border-bottom: 1px solid #000000;
       padding-left: 6px !important;
     }
     .doc-applicant-val {
       font-weight: 700;
+      overflow-wrap: anywhere;
+      word-wrap: break-word;
+      word-break: break-word;
     }
     .doc-age-blank {
       display: inline-block;
@@ -228,6 +246,7 @@
 
     .doc-info-table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
     }
     .doc-info-table td {
@@ -236,14 +255,14 @@
       font-size: 12.5pt;
     }
     .doc-addr-label {
-      width: 1%;
+      width: 42mm;
       white-space: nowrap;
-      padding-right: 8px !important;
+      padding-right: 6px !important;
     }
     .doc-addr-colon {
-      width: 14px;
+      width: 6mm;
       text-align: center;
-      padding: 3px 4px !important;
+      padding: 3px 2px !important;
     }
     .doc-addr-val-cell {
       width: auto;
@@ -252,12 +271,17 @@
 
     .doc-val {
       display: inline-block;
+      max-width: 100%;
       border-bottom: 1px solid #000000;
       font-weight: 700;
       padding: 0 6px;
       min-width: 90px;
       text-align: center;
       line-height: 1.3;
+      overflow-wrap: anywhere;
+      word-wrap: break-word;
+      word-break: break-word;
+      vertical-align: bottom;
     }
     .doc-val-wide {
       min-width: 200px;
@@ -274,12 +298,18 @@
       min-height: 1.35em;
       line-height: 1.35;
       box-sizing: border-box;
+      overflow-wrap: anywhere;
+      word-wrap: break-word;
+      word-break: break-word;
     }
     .doc-val-full.empty {
       color: transparent;
     }
     .doc-val-plain {
       font-weight: 700;
+      overflow-wrap: anywhere;
+      word-wrap: break-word;
+      word-break: break-word;
     }
 
     .doc-section-heading {
@@ -291,6 +321,7 @@
     }
     .doc-box-table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
     }
     .doc-box-table td {
@@ -298,10 +329,14 @@
       padding: 6px 8px;
       vertical-align: top;
       font-size: 12.5pt;
+      overflow-wrap: anywhere;
+      word-wrap: break-word;
+      word-break: break-word;
     }
 
     .doc-heirs-table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
       font-size: 11pt;
     }
@@ -312,6 +347,9 @@
       vertical-align: top;
       line-height: 1.4;
       font-size: 11pt;
+      overflow-wrap: anywhere;
+      word-wrap: break-word;
+      word-break: break-word;
     }
     .doc-heirs-table th {
       font-weight: 700;
@@ -733,7 +771,7 @@
             </h2>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 gap-2">
             <label class="relative block cursor-pointer">
               <input type="radio" name="sec1-mode" value="deceased" checked class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
               <div class="text-center py-2 px-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 peer-checked:bg-govNavy peer-checked:text-white peer-checked:border-govNavy peer-focus-visible:ring-2 peer-focus-visible:ring-govNavy/40 transition">
@@ -744,12 +782,6 @@
               <input type="radio" name="sec1-mode" value="living" class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
               <div class="text-center py-2 px-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 peer-checked:bg-govNavy peer-checked:text-white peer-checked:border-govNavy peer-focus-visible:ring-2 peer-focus-visible:ring-govNavy/40 transition">
                 હયાત વ્યક્તિ
-              </div>
-            </label>
-            <label class="relative block cursor-pointer">
-              <input type="radio" name="sec1-mode" value="both" class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
-              <div class="text-center py-2 px-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 peer-checked:bg-govNavy peer-checked:text-white peer-checked:border-govNavy peer-focus-visible:ring-2 peer-focus-visible:ring-govNavy/40 transition">
-                બંને બતાવો
               </div>
             </label>
           </div>
@@ -921,6 +953,10 @@
               </div>
 
               <table class="doc-applicant-table">
+                <colgroup>
+                  <col style="width: 48mm;" />
+                  <col />
+                </colgroup>
                 <tr>
                   <td class="doc-applicant-label">હું</td>
                   <td class="doc-applicant-val-cell"><span id="out-app-name" class="doc-applicant-val"></span></td>
@@ -949,6 +985,11 @@
 
               <div style="font-weight: 600; margin-top: 10px; margin-bottom: 4px; break-after: avoid; page-break-after: avoid;">રહેવાસી:</div>
               <table class="doc-info-table" style="margin-bottom: 20px;">
+                <colgroup>
+                  <col style="width: 42mm;" />
+                  <col style="width: 6mm;" />
+                  <col />
+                </colgroup>
                 <tr>
                   <td class="doc-addr-label">મકાન નં./સર્વે નં.</td>
                   <td class="doc-addr-colon">:</td>
@@ -986,6 +1027,10 @@
               <div id="out-sec1-living" class="doc-section-block avoid-break" style="display: none; margin-bottom: 20px;">
                 <div class="doc-section-heading">(૧)&nbsp;&nbsp;&nbsp;પેઢીનામું કરનાર હયાત વ્યક્તિની વિગત:</div>
                 <table class="doc-box-table">
+                  <colgroup>
+                    <col style="width: 50%;" />
+                    <col style="width: 50%;" />
+                  </colgroup>
                   <tr>
                     <td style="width: 50%;">(ક) નામ: <span id="out-liv-name" class="doc-val-plain"></span></td>
                     <td style="width: 50%;">(ખ) સરનામું: <span id="out-liv-addr" class="doc-val-plain"></span></td>
@@ -997,11 +1042,13 @@
                 </table>
               </div>
 
-              <div id="out-sec1-or" style="display: none; text-align: center; font-weight: 700; margin: 10px 0;">અથવા</div>
-
               <div id="out-sec1-deceased" class="doc-section-block avoid-break" style="margin-bottom: 20px;">
                 <div class="doc-section-heading">(૧)&nbsp;&nbsp;&nbsp;અવસાન પામનારની વિગત:</div>
                 <table class="doc-box-table">
+                  <colgroup>
+                    <col style="width: 48%;" />
+                    <col style="width: 52%;" />
+                  </colgroup>
                   <tr>
                     <td colspan="2">(ક) અવસાન પામનારનું પૂરૂં નામ: <span id="out-dec-name" class="doc-val-plain"></span></td>
                   </tr>
@@ -1020,6 +1067,15 @@
                 <div class="doc-section-heading">(૨)&nbsp;&nbsp;&nbsp;વારસદારોની વિગત:</div>
                 <div id="out-heirs-table-wrap">
                   <table class="doc-heirs-table">
+                    <colgroup>
+                      <col style="width: 8%;" />
+                      <col style="width: 26%;" />
+                      <col style="width: 9%;" />
+                      <col style="width: 8%;" />
+                      <col style="width: 24%;" />
+                      <col style="width: 12%;" />
+                      <col style="width: 13%;" />
+                    </colgroup>
                     <thead>
                       <tr>
                         <th style="width: 8%;">ક્રમ</th>
@@ -1059,7 +1115,12 @@
               </ol>
 
               <div class="avoid-break doc-signature-block">
-                <table style="width: 100%; border-collapse: collapse;">
+                <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                  <colgroup>
+                    <col style="width: 31%;" />
+                    <col style="width: 21%;" />
+                    <col style="width: 48%;" />
+                  </colgroup>
                   <tr>
                     <td style="width: 31%; vertical-align: bottom; padding-bottom: 4px; padding-right: 4px;">
                       <div style="margin-bottom: 10px;">
@@ -1076,10 +1137,10 @@
                     </td>
                     <td style="width: 48%; text-align: center; vertical-align: bottom; padding-top: 0;">
                       <div class="sig-thumb-space" aria-hidden="true">&nbsp;</div>
-                      <div style="font-weight: 700; border-top: 1px solid #334155; display: inline-block; padding-top: 4px; min-width: 240px;">
+                      <div style="font-weight: 700; border-top: 1px solid #334155; display: inline-block; padding-top: 4px; width: 92%; max-width: 240px;">
                         સોગંદકર્તાશ્રીના હસ્તાક્ષર/અંગુઠાનુ નિશાન
                       </div>
-                      <div style="margin-top: 2px; font-weight: 600;">
+                      <div style="margin-top: 2px; font-weight: 600; overflow-wrap: anywhere; word-break: break-word;">
                         (<span id="out-sig-name">નામ</span>)
                       </div>
                     </td>
@@ -1250,7 +1311,6 @@
       if (mode === 'living') {
         purposeSel.value = 'હયાતીમાં હક દાખલ';
       } else {
-        // Applies to 'deceased' and 'both'
         purposeSel.value = 'વારસાઈ';
       }
 
@@ -1266,7 +1326,7 @@
 
     function syncLivingCompulsoryState() {
       const mode = getSelectedSec1Mode();
-      const isLivingActive = mode === 'living' || mode === 'both';
+      const isLivingActive = mode === 'living';
       LIVING_COMPULSORY_FIELDS.forEach((field) => {
         const el = document.getElementById(field.id);
         if (!el) return;
@@ -1279,7 +1339,7 @@
       const mode = getSelectedSec1Mode();
       const requiredFields = [
         ...COMPULSORY_FIELDS,
-        ...(mode === 'living' || mode === 'both' ? LIVING_COMPULSORY_FIELDS : [])
+        ...(mode === 'living' ? LIVING_COMPULSORY_FIELDS : [])
       ];
 
       const missing = [];
@@ -1658,17 +1718,15 @@
       setInlineVal('out-oath-purpose', s.purpose);
 
       // Section 1 Visibility & Values
-      const showLiving = s.sec1Mode === 'living' || s.sec1Mode === 'both';
-      const showDeceased = s.sec1Mode === 'deceased' || s.sec1Mode === 'both';
+      const showLiving = s.sec1Mode === 'living';
+      const showDeceased = !showLiving;
 
       document.getElementById('form-living-wrap')?.classList.toggle('hidden', !showLiving);
       document.getElementById('form-deceased-wrap')?.classList.toggle('hidden', !showDeceased);
 
       const outLiving = document.getElementById('out-sec1-living');
-      const outOr = document.getElementById('out-sec1-or');
       const outDeceased = document.getElementById('out-sec1-deceased');
       if (outLiving) outLiving.style.display = showLiving ? 'block' : 'none';
-      if (outOr) outOr.style.display = s.sec1Mode === 'both' ? 'block' : 'none';
       if (outDeceased) outDeceased.style.display = showDeceased ? 'block' : 'none';
 
       setText('out-liv-name', s.livName);
@@ -1717,6 +1775,10 @@
           const p = properties[0] || {};
           propContainer.innerHTML = `
             <table class="doc-box-table">
+              <colgroup>
+                <col style="width: 50%;" />
+                <col style="width: 50%;" />
+              </colgroup>
               <tr>
                 <td style="width: 50%;">(ક) જિલ્લો: <span class="doc-val-plain">${escapeHtml(p.district)}</span></td>
                 <td style="width: 50%;">(ખ) તાલુકો: <span class="doc-val-plain">${escapeHtml(p.taluka)}</span></td>
@@ -1730,6 +1792,13 @@
         } else {
           propContainer.innerHTML = `
             <table class="doc-heirs-table">
+              <colgroup>
+                <col style="width: 9%;" />
+                <col style="width: 21%;" />
+                <col style="width: 21%;" />
+                <col style="width: 22%;" />
+                <col style="width: 27%;" />
+              </colgroup>
               <thead>
                 <tr>
                   <th style="width: 9%;">ક્રમ</th>
@@ -1892,7 +1961,7 @@
       setVal('oath-purpose-custom', f.oathPurposeCustom);
       document.getElementById('custom-purpose-wrap')?.classList.toggle('hidden', f.oathPurpose !== 'અન્ય');
 
-      const validModes = ['deceased', 'living', 'both'];
+      const validModes = ['deceased', 'living'];
       const mode = validModes.includes(f.sec1Mode) ? f.sec1Mode : 'deceased';
       const modeRadio = document.querySelector(`input[name="sec1-mode"][value="${mode}"]`);
       if (modeRadio) modeRadio.checked = true;
@@ -2195,7 +2264,7 @@
       const topMm = getSelectedTopMarginMm();
 
       const cellP = (html, extraStyle = '') =>
-        `<p class="MsoNormal" style="margin:0;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;line-height:125%;${extraStyle}">${html}</p>`;
+        `<p class="MsoNormal" style="margin:0;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;line-height:125%;word-wrap:break-word;overflow-wrap:break-word;word-break:break-word;${extraStyle}">${html}</p>`;
 
       function wordSpacer(pt) {
         return `<p class="MsoNormal" style="margin:0;padding:0;font-size:${pt}pt;line-height:${pt}pt;mso-line-height-rule:exactly;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;">&nbsp;</p>`;
@@ -2208,10 +2277,10 @@
       const inlineUnderline = (v, minBlank = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') =>
         `<span style="font-weight:700;text-decoration:underline;">&nbsp;${v && String(v).trim() ? escapeHtml(v) : minBlank}&nbsp;</span>`;
 
-      const tblBase = 'width:176mm;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;table-layout:fixed;';
-      const boxTd = 'border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;padding:5pt 6pt;vertical-align:top;font-size:12pt;line-height:125%;';
-      const gridTh = 'border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;padding:4pt 5pt;vertical-align:middle;text-align:center;font-weight:700;font-size:10.5pt;line-height:125%;background:#ffffff;';
-      const gridTd = 'border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;padding:4pt 5pt;vertical-align:top;font-size:10.5pt;line-height:125%;';
+      const tblBase = 'width:176mm;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;table-layout:fixed;mso-table-layout-alt:fixed;word-wrap:break-word;overflow-wrap:break-word;';
+      const boxTd = 'border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;padding:5pt 6pt;vertical-align:top;font-size:12pt;line-height:125%;word-wrap:break-word;overflow-wrap:break-word;word-break:break-word;';
+      const gridTh = 'border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;padding:4pt 5pt;vertical-align:middle;text-align:center;font-weight:700;font-size:10.5pt;line-height:125%;background:#ffffff;word-wrap:break-word;overflow-wrap:break-word;';
+      const gridTd = 'border:1pt solid #000000;mso-border-alt:solid windowtext .5pt;padding:4pt 5pt;vertical-align:top;font-size:10.5pt;line-height:125%;word-wrap:break-word;overflow-wrap:break-word;word-break:break-word;';
 
       // 1. Header Table (176mm) + 28pt (~10mm) spacer
       const headerHtml = `
@@ -2227,7 +2296,7 @@
         ${wordSpacer(28)}
       `;
 
-      // 2. Applicant Details Table (45mm + 131mm = 176mm) + 10pt spacer
+      // 2. Applicant Details Table (48mm + 128mm = 176mm) + 10pt spacer
       const appRows = [
         ['હું', safeText(s.appName)],
         [escapeHtml(s.appRelType || 'પુત્ર/પુત્રી/પત્ની'), safeText(s.appRelName)],
@@ -2239,20 +2308,20 @@
       const applicantHtml = `
         <table class="doc-applicant-table" width="100%" cellspacing="0" cellpadding="0" border="0" style="${tblBase}">
           <colgroup>
-            <col style="width:45mm;" />
-            <col style="width:131mm;" />
+            <col style="width:48mm;" />
+            <col style="width:128mm;" />
           </colgroup>
           ${appRows.map(([label, val]) => `
             <tr>
-              <td style="width:45mm;border:none;padding:4pt 5pt 4pt 0;vertical-align:bottom;font-size:12pt;line-height:125%;white-space:nowrap;">${cellP(label)}</td>
-              <td style="width:131mm;border:none;border-bottom:1pt solid #000000;mso-border-bottom-alt:solid windowtext .5pt;padding:4pt 5pt;vertical-align:bottom;font-size:12pt;line-height:125%;">${cellP(val, 'font-weight:700;')}</td>
+              <td style="width:48mm;border:none;padding:4pt 5pt 4pt 0;vertical-align:bottom;font-size:12pt;line-height:125%;white-space:nowrap;">${cellP(label)}</td>
+              <td style="width:128mm;border:none;border-bottom:1pt solid #000000;mso-border-bottom-alt:solid windowtext .5pt;padding:4pt 5pt;vertical-align:bottom;font-size:12pt;line-height:125%;word-wrap:break-word;overflow-wrap:break-word;word-break:break-word;">${cellP(val, 'font-weight:700;')}</td>
             </tr>
           `).join('')}
         </table>
         ${wordSpacer(10)}
       `;
 
-      // 3. Residential Address Heading + Table (38mm + 6mm + 132mm = 176mm) + 16pt spacer
+      // 3. Residential Address Heading + Table (42mm + 6mm + 128mm = 176mm) + 16pt spacer
       const addrRows = [
         ['મકાન નં./સર્વે નં.', s.addrHouse],
         ['ગામ / વોર્ડ', s.addrVillage],
@@ -2264,15 +2333,15 @@
         <p class="MsoNormal" style="margin:0 0 5pt 0;mso-margin-top-alt:0pt;mso-margin-bottom-alt:5pt;font-weight:700;font-size:12pt;line-height:125%;page-break-after:avoid;mso-pagination:widow-orphan lines-together;">રહેવાસી:</p>
         <table class="doc-info-table" width="100%" cellspacing="0" cellpadding="0" border="0" style="${tblBase}">
           <colgroup>
-            <col style="width:38mm;" />
+            <col style="width:42mm;" />
             <col style="width:6mm;" />
-            <col style="width:132mm;" />
+            <col style="width:128mm;" />
           </colgroup>
           ${addrRows.map(([label, val]) => `
             <tr>
-              <td style="width:38mm;border:none;padding:4pt 5pt 4pt 0;vertical-align:bottom;font-size:12pt;line-height:125%;white-space:nowrap;">${cellP(label)}</td>
+              <td style="width:42mm;border:none;padding:4pt 5pt 4pt 0;vertical-align:bottom;font-size:12pt;line-height:125%;white-space:nowrap;">${cellP(label)}</td>
               <td style="width:6mm;border:none;padding:4pt 2pt;vertical-align:bottom;text-align:center;font-size:12pt;line-height:125%;">${cellP(':', 'text-align:center;')}</td>
-              <td style="width:132mm;border:none;border-bottom:1pt solid #000000;mso-border-bottom-alt:solid windowtext .5pt;padding:4pt 5pt;vertical-align:bottom;font-size:12pt;line-height:125%;">${cellP(safeText(val), 'font-weight:700;')}</td>
+              <td style="width:128mm;border:none;border-bottom:1pt solid #000000;mso-border-bottom-alt:solid windowtext .5pt;padding:4pt 5pt;vertical-align:bottom;font-size:12pt;line-height:125%;word-wrap:break-word;overflow-wrap:break-word;word-break:break-word;">${cellP(safeText(val), 'font-weight:700;')}</td>
             </tr>
           `).join('')}
         </table>
@@ -2291,8 +2360,8 @@
       `;
 
       // 5. Section (1) Living / Deceased
-      const showLiving = s.sec1Mode === 'living' || s.sec1Mode === 'both';
-      const showDeceased = s.sec1Mode === 'deceased' || s.sec1Mode === 'both';
+      const showLiving = s.sec1Mode === 'living';
+      const showDeceased = !showLiving;
       let sec1Html = '';
 
       if (showLiving) {
@@ -2312,14 +2381,6 @@
               <td style="width:88mm;${boxTd}">${cellP(`(ઘ) જાતિ: <strong>${safeText(s.livGender)}</strong>`)}</td>
             </tr>
           </table>
-        `;
-      }
-
-      if (s.sec1Mode === 'both') {
-        sec1Html += `
-          ${wordSpacer(8)}
-          <p class="MsoNormal" style="margin:0;text-align:center;font-weight:700;font-size:12pt;line-height:125%;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;">અથવા</p>
-          ${wordSpacer(8)}
         `;
       }
 
@@ -2553,6 +2614,17 @@
       mso-margin-top-alt: 0pt;
       mso-margin-bottom-alt: 0pt;
       font-family: 'Noto Sans Gujarati', 'Shruti', 'Nirmala UI', sans-serif;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    table {
+      table-layout: fixed;
+      mso-table-layout-alt: fixed;
+    }
+    td, th {
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      word-break: break-word;
     }
   </style>
 </head>
